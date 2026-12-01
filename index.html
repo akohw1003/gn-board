@@ -2,1647 +2,1380 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>강남담당 게시판 - LG BEST SHOP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강남담당 실적 & 전년비 브리핑 | LG전자 BEST SHOP</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <!-- 분리된 지점장 로그인 정보 파일 로드 -->
-  <script src="./stores.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    /* LG전자 플래그십 D5 디자인 토큰 */
     :root {
-      --lg-red: #B8002E;
-      --lg-red-dark: #960025;
+      --red: #a50034;
+      --red-dark: #780026;
+      --red-soft: #faedf2;
+      --ink: #202632;
+      --muted: #687386;
+      --line: #e6e9ef;
+      --bg: #f5f6f9;
+      --green: #147768;
+      --green-soft: #eaf6f1;
+      --amber: #92631c;
+      --amber-soft: #fff3df;
     }
-    * {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #f1f3f5;
       margin: 0;
-      padding: 0;
-      color: #111827;
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
     }
-    .lg-red-bg { background-color: var(--lg-red); }
-    .lg-red-bg:active { background-color: var(--lg-red-dark); }
-    .lg-red-text { color: var(--lg-red); }
-    .lg-red-border { border-color: var(--lg-red); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    details > summary { list-style: none; cursor: pointer; user-select: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary .chev { transform: rotate(180deg); }
 
-    .mobile-frame {
-      max-width: 440px;
-      margin: 0 auto;
-      min-height: 100vh;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+    /* D5 스타일 스코프 탭 스위치 */
+    .scope-tabs {
+      display: inline-flex;
+      background: #e8ecf2;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .scope-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #616d82;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      background: #ffffff;
+      color: var(--red);
+      box-shadow: 0 2px 6px rgba(32, 38, 50, 0.09);
+    }
+
+    /* D5 배지 */
+    .d5-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .d5-badge.red { background: var(--red-soft); color: var(--red); }
+    .d5-badge.green { background: var(--green-soft); color: var(--green); }
+    .d5-badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .d5-badge.neutral { background: #edf0f5; color: #58657a; }
+
+    /* D5 데이터 테이블 */
+    .d5-table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+    .d5-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .d5-table thead th {
+      background: #f7f8fa;
+      color: #687386;
+      font-weight: 700;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+    .d5-table thead th:first-child, .d5-table thead th.col-left { text-align: left; }
+    .d5-table tbody td {
+      padding: 11px 13px;
+      border-bottom: 1px solid #f0f2f6;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #334155;
+    }
+    .d5-table tbody td:first-child, .d5-table tbody td.col-left { text-align: left; }
+    .d5-table tbody tr:hover { background: #fcf6f8; }
+    .d5-table tbody tr.row-gn { background: #fdf2f5; font-weight: 700; }
+    .d5-table tbody tr.row-exd5 { background: #eef8f4; font-weight: 700; }
+    .d5-table tbody tr.row-bs { background: #f8fafc; font-weight: 700; }
+    .d5-table tfoot td, .d5-table tfoot th {
+      background: #f5f1f4;
+      color: #452c38;
+      font-weight: 800;
+      padding: 12px 13px;
+      border-top: 1px solid #dfd3da;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .d5-table tfoot th:first-child { text-align: left; }
+    .cell-alert {
+      background-color: #fde8ee !important;
+      color: var(--red) !important;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
 
-  <!-- ==========================================
-       0. 첫 화면: 접속 인증 (지점장 생년월일 6자리 vs 관리자·실행팀 4자리 버튼 분리)
-       ========================================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-white flex flex-col justify-between p-6 max-w-[440px] mx-auto shadow-2xl overflow-y-auto">
-    <div class="pt-3">
-      <div class="flex items-center justify-between mb-1.5">
-        <div class="flex items-center gap-1.5">
-          <div class="w-5 h-5 rounded-full lg-red-bg flex items-center justify-center text-white font-bold text-[10px]">LG</div>
-          <span class="text-xs tracking-wide font-medium text-neutral-700">LG <strong class="font-extrabold text-black">BEST SHOP</strong></span>
+  <!-- ==================== 전체 앱 레이아웃 (비밀번호 없이 즉시 오픈) ==================== -->
+  <div id="appShell" class="min-h-screen flex">
+    <!-- 모바일 사이드바 배경 오버레이 -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- 좌측 고정 사이드바 (232px) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[232px] bg-white border-r border-[#e6e9ef] flex flex-col px-4 py-6 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <button type="button" data-nav="overview" class="nav-trigger flex items-center gap-3 px-2 mb-7 text-left">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0 shadow-sm" style="background:linear-gradient(135deg,#a50034,#780026);">D5</div>
+        <div class="min-w-0">
+          <span class="text-[11px] font-semibold text-slate-400 block">LG전자 베스트샵</span>
+          <b class="text-[16px] font-extrabold text-slate-900 tracking-tight block truncate">강남담당 실적관리</b>
         </div>
-        <span class="text-[11px] font-bold text-neutral-400">강남담당 전용</span>
-      </div>
-      <h1 class="text-[24px] font-extrabold tracking-tight text-neutral-900">강남담당 게시판</h1>
-
-      <!-- 첫 화면 지점장 / 관리자 접속 전환 탭 버튼 -->
-      <div class="grid grid-cols-2 gap-1.5 bg-[#f5f6f8] p-1.5 rounded-2xl mt-4 mb-4 border border-neutral-200">
-        <button onclick="setLoginEntryMode('STORE')" id="loginTabBtn-STORE" class="py-2.5 rounded-xl text-xs font-extrabold lg-red-bg text-white shadow-sm transition">
-          🏢 지점장 접속
-        </button>
-        <button onclick="setLoginEntryMode('ADMIN')" id="loginTabBtn-ADMIN" class="py-2.5 rounded-xl text-xs font-extrabold text-neutral-600 hover:text-neutral-900 transition">
-          👑 관리자 · 실행팀 접속
-        </button>
-      </div>
-
-      <div class="text-center mt-2">
-        <span id="loginModeBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 lg-red-text mb-1">
-          지점장 본인 인증
-        </span>
-        <p id="loginGuideText" class="text-[14px] font-bold text-neutral-700">
-          지점장님 생년월일 6자리(YYMMDD)를 입력해 주세요.
-        </p>
-      </div>
-
-      <!-- 입력 도트 표시 -->
-      <div class="flex justify-center gap-3 my-6" id="loginPinDots"></div>
-
-      <p id="loginErrorMsg" class="text-xs lg-red-text font-bold text-center h-5 mb-1"></p>
-
-      <!-- 동일 생년월일(예: 820226 상도점/모란점) 선택 팝업 박스 -->
-      <div id="duplicateBirthSelectBox" class="hidden mb-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-center space-y-2">
-        <div class="text-xs font-extrabold text-neutral-900">소속 지점을 선택해 주세요</div>
-        <div class="grid grid-cols-2 gap-2" id="duplicateStoreButtons"></div>
-      </div>
-    </div>
-
-    <!-- 숫자 키패드 & 하단 관리자 바로가기 버튼 -->
-    <div class="pb-2">
-      <div class="grid grid-cols-3 gap-2.5 text-center font-extrabold text-xl">
-        <button onclick="pressLoginKey('1')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">1</button>
-        <button onclick="pressLoginKey('2')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">2</button>
-        <button onclick="pressLoginKey('3')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">3</button>
-        <button onclick="pressLoginKey('4')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">4</button>
-        <button onclick="pressLoginKey('5')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">5</button>
-        <button onclick="pressLoginKey('6')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">6</button>
-        <button onclick="pressLoginKey('7')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">7</button>
-        <button onclick="pressLoginKey('8')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">8</button>
-        <button onclick="pressLoginKey('9')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">9</button>
-        <button onclick="clearLoginKey()" class="bg-[#f5f6f8] text-xs font-bold text-neutral-500 py-3.5 rounded-2xl">초기화</button>
-        <button onclick="pressLoginKey('0')" class="bg-[#f5f6f8] active:bg-neutral-200 py-3.5 rounded-2xl">0</button>
-        <button onclick="backLoginKey()" class="bg-[#f5f6f8] text-base text-neutral-600 py-3.5 rounded-2xl">⌫</button>
-      </div>
-
-      <div class="mt-4 pt-3 border-t border-neutral-100">
-        <button onclick="toggleLoginEntryMode()" id="loginBottomSwitchBtn" class="w-full py-2.5 px-4 rounded-xl bg-neutral-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm active:bg-neutral-800 transition">
-          <span>👑 관리자 · 실행팀 전용 접속하기 (PIN 입력)</span>
-          <span>→</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==========================================
-       상단 상태 & [지점장 탭 / 관리자 탭] 전환 바
-       ========================================== -->
-  <div class="sticky top-0 z-40 bg-neutral-900 text-white px-3.5 py-2 text-xs flex items-center justify-between max-w-[440px] mx-auto">
-    <div class="flex items-center gap-1.5">
-      <span id="dbBadge" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-      <span id="topUserBadge" class="font-bold text-neutral-200 truncate max-w-[165px]">문정본점 (신현수)</span>
-    </div>
-
-    <div class="flex items-center gap-1">
-      <div class="flex bg-neutral-800 p-0.5 rounded-lg border border-neutral-700 text-[11px] font-bold">
-        <button onclick="switchMainMode('STORE_TAB')" id="mainTab-STORE" class="px-2.5 py-1 rounded-md lg-red-bg text-white transition">
-          🏢 지점장 탭
-        </button>
-        <button onclick="switchMainMode('ADMIN_TAB')" id="mainTab-ADMIN" class="px-2.5 py-1 rounded-md text-neutral-400 transition">
-          👑 관리자 탭
-        </button>
-      </div>
-      <button onclick="logoutSession()" class="ml-1 px-2 py-1 rounded bg-neutral-800 text-neutral-400 hover:text-white text-[10px] font-bold border border-neutral-700">
-        로그아웃
-      </button>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       [모드 1] 🏢 지점장 탭 (지점장이 확인·입력·제출하는 4개 화면)
-       ========================================================= -->
-  <div id="modeContainer-STORE" class="mobile-frame">
-
-    <!-- 화면 1-A: 홈 (강남담당 게시판 메인) -->
-    <div id="screen-HOME" class="p-5 flex-1 flex flex-col">
-      <div class="flex items-center gap-1.5 mb-2">
-        <div class="w-5 h-5 rounded-full lg-red-bg flex items-center justify-center text-white font-bold text-[10px]">LG</div>
-        <span class="text-xs tracking-wide font-medium text-neutral-700">LG <strong class="font-extrabold text-black">BEST SHOP</strong></span>
-      </div>
-
-      <div class="flex items-center justify-between mt-1 mb-5">
-        <h1 class="text-[24px] font-extrabold tracking-tight text-neutral-900">강남담당 게시판</h1>
-        <div id="storeHeaderRightBox"></div>
-      </div>
-
-      <div class="flex items-center gap-5 border-b border-neutral-200 mb-4">
-        <button onclick="switchNewsTab('NOTICE')" id="tab-NOTICE" class="pb-2.5 text-[16px] font-extrabold text-neutral-900 border-b-2 lg-red-border">
-          담당 소식
-        </button>
-        <button onclick="switchNewsTab('IMPORTANT')" id="tab-IMPORTANT" class="pb-2.5 text-[16px] font-semibold text-neutral-400">
-          중요 공지
-        </button>
-      </div>
-
-      <div id="newsListContainer" class="space-y-2.5 mb-7"></div>
-
-      <div class="mt-1">
-        <h2 class="text-[17px] font-extrabold text-neutral-900 mb-3">업무 메뉴</h2>
-
-        <div class="divide-y divide-neutral-100 border-t border-b border-neutral-100">
-          <button onclick="navigateStoreScreen('PERF')" class="w-full py-4 flex items-center justify-between text-left active:bg-neutral-50 transition">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-full border border-rose-200 bg-rose-50/40 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 lg-red-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 16v-4m4 4V8m4 8v-6m4 6V4" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-[16px] font-extrabold text-neutral-900">① 금주 집중 실적</div>
-                <div class="text-[13px] text-neutral-500 mt-0.5">만기도래 TM 등 진행 현황</div>
-              </div>
-            </div>
-            <span class="text-neutral-400 text-lg font-light">›</span>
-          </button>
-
-          <button onclick="navigateStoreScreen('PHOTO')" class="w-full py-4 flex items-center justify-between text-left active:bg-neutral-50 transition">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-full border border-rose-200 bg-rose-50/40 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 lg-red-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M3 9c0 1.657 1.343 3 3 3s3-1.343 3-3m-6 0v11h18V9M9 9c0 1.657 1.343 3 3 3s3-1.343 3-3m0 0c0 1.657 1.343 3 3 3s3-1.343 3-3M9 20v-6h6v6" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-[16px] font-extrabold text-neutral-900">② 매장 조성 취합</div>
-                <div class="text-[13px] text-neutral-500 mt-0.5">행사존·진열·POP 사진 등록</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="homePhotoStatusBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded border"></span>
-              <span class="text-neutral-400 text-lg font-light">›</span>
-            </div>
-          </button>
-
-          <button onclick="navigateStoreScreen('BEST')" class="w-full py-4 flex items-center justify-between text-left active:bg-neutral-50 transition">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-full border border-rose-200 bg-rose-50/40 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 lg-red-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-[16px] font-extrabold text-neutral-900">③ 금주 우수사례</div>
-                <div class="text-[13px] text-neutral-500 mt-0.5">상담 방법과 공유 자료</div>
-              </div>
-            </div>
-            <span class="text-neutral-400 text-lg font-light">›</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 화면 1-B: ① 금주 집중 실적 (지점 입력용) -->
-    <div id="screen-PERF" class="p-5 flex-1 flex flex-col hidden">
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-3">
-          <button onclick="navigateStoreScreen('HOME')" class="text-xl font-bold text-neutral-800 pr-1">←</button>
-          <h2 class="text-[20px] font-extrabold text-neutral-900">금주 집중 실적</h2>
-        </div>
-        <span class="text-xs font-bold text-neutral-500" id="perfHeaderStore"></span>
-      </div>
-
-      <div class="relative mb-3">
-        <select id="perfCampaignSelect" onchange="changePerfCampaign(this.value)" class="w-full appearance-none bg-[#f5f6f8] border border-neutral-200 rounded-xl px-4 py-3.5 text-[15px] font-bold text-neutral-900 focus:outline-none">
-        </select>
-        <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500">⌄</span>
-      </div>
-
-      <div class="text-[13px] text-neutral-500 font-medium mb-6" id="perfStoreSubLabel"></div>
-
-      <h3 class="text-[16px] font-extrabold text-neutral-900 mb-3">진행 실적 입력</h3>
-
-      <div class="divide-y divide-neutral-200 border-t border-b border-neutral-200 mb-4">
-        <div class="py-3.5 flex items-center justify-between">
-          <label class="text-[15px] font-bold text-neutral-800" id="perfLabel1">TM 완료 고객</label>
-          <div class="flex items-center gap-2">
-            <input id="perfInput1" type="number" inputmode="numeric" placeholder="인원 입력" class="w-36 bg-[#f5f6f8] border border-neutral-200 rounded-xl px-3.5 py-2.5 text-right text-[15px] font-bold text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400" />
-            <span class="text-[15px] font-bold text-neutral-700 w-5">명</span>
-          </div>
-        </div>
-
-        <div class="py-3.5 flex items-center justify-between">
-          <label class="text-[15px] font-bold text-neutral-800" id="perfLabel2">방문 예약 고객</label>
-          <div class="flex items-center gap-2">
-            <input id="perfInput2" type="number" inputmode="numeric" placeholder="인원 입력" class="w-36 bg-[#f5f6f8] border border-neutral-200 rounded-xl px-3.5 py-2.5 text-right text-[15px] font-bold text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400" />
-            <span class="text-[15px] font-bold text-neutral-700 w-5">명</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 text-[13px] text-neutral-500 mb-6">
-        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-neutral-400 text-[10px] font-bold">i</span>
-        <span>이번 주 누적 인원으로 입력해 주세요.</span>
-      </div>
-
-      <button onclick="openGuideDocModal('PERF')" class="w-full border border-neutral-200 rounded-xl p-4 flex items-center justify-between bg-white hover:bg-neutral-50 transition mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-7 h-7 rounded flex items-center justify-center lg-red-text">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <span class="text-[15px] font-bold text-neutral-800" id="perfGuideBtnTitle">TM 안내자료 보기</span>
-        </div>
-        <span class="text-neutral-400 text-lg">›</span>
       </button>
 
-      <div class="mt-auto pt-2">
-        <button onclick="savePerfSubmission()" class="w-full lg-red-bg text-white text-[16px] font-extrabold py-4 rounded-xl shadow-sm transition">
-          실적 등록
+      <div class="text-[11px] font-extrabold tracking-[1.8px] text-slate-400 px-3 mb-2">WORKSPACE</div>
+      <nav class="flex flex-col gap-1" aria-label="관리 메뉴">
+        <button type="button" data-nav="overview" class="nav-item nav-trigger flex items-center gap-3 px-3.5 py-3 rounded-xl text-[14px] font-bold bg-[#faedf2] text-[#a50034] text-left">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>담당 종합 현황</span>
         </button>
-      </div>
-    </div>
+        <button type="button" data-nav="benchmark" class="nav-item nav-trigger flex items-center gap-3 px-3.5 py-3 rounded-xl text-[14px] font-medium text-slate-600 hover:bg-slate-50 text-left">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+          <span>전사 · 타 담당 비교</span>
+        </button>
+        <button type="button" data-nav="teams" class="nav-item nav-trigger flex items-center gap-3 px-3.5 py-3 rounded-xl text-[14px] font-medium text-slate-600 hover:bg-slate-50 text-left">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>실행팀 · 리그 현황</span>
+        </button>
+        <button type="button" data-nav="branches" class="nav-item nav-trigger flex items-center gap-3 px-3.5 py-3 rounded-xl text-[14px] font-medium text-slate-600 hover:bg-slate-50 text-left">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span>지점별 상세 & Red</span>
+          <span id="navAlertBadge" class="ml-auto px-1.5 py-0.5 text-[11px] font-extrabold rounded bg-rose-100 text-[#a50034] tabular-nums">0</span>
+        </button>
+      </nav>
 
-    <!-- 화면 1-C: ② 매장 조성 취합 (지점 사진 제출용) -->
-    <div id="screen-PHOTO" class="p-5 flex-1 flex flex-col hidden">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-3">
-          <button onclick="navigateStoreScreen('HOME')" class="text-xl font-bold text-neutral-800 pr-1">←</button>
-          <h2 class="text-[20px] font-extrabold text-neutral-900">매장 조성 취합</h2>
+      <div class="mt-auto pt-5 border-t border-slate-100 px-2 text-[12px] text-slate-500">
+        <div class="flex items-center gap-1.5 font-bold text-slate-800">
+          <span class="w-2 h-2 rounded-full bg-[#147768]"></span>
+          <span>상무님 전용 열람 뷰</span>
         </div>
-        <button onclick="openStandardCompareModal()" class="text-xs font-bold lg-red-text underline">공지 기준 보기</button>
+        <span class="text-[11.5px] text-slate-400 block mt-1">단위 기준: 1KK = 100만원</span>
       </div>
+    </aside>
 
-      <div class="relative mb-2.5">
-        <select id="photoTaskSelect" onchange="changePhotoTask(this.value)" class="w-full appearance-none bg-[#f5f6f8] border border-neutral-200 rounded-xl px-4 py-3 text-[15px] font-bold text-neutral-900 focus:outline-none">
-        </select>
-        <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500">⌄</span>
-      </div>
+    <!-- 우측 메인 영역 -->
+    <div class="flex-1 lg:ml-[232px] min-w-0 flex flex-col">
+      <!-- 상단 고정 컨트롤 바 -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#e6e9ef] px-4 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" id="openDrawerBtn" class="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="메뉴 열기">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+          </button>
+          <span class="hidden md:inline text-[11px] font-extrabold tracking-[1.5px] text-slate-400">GANGNAM EXECUTIVE VIEW</span>
+          <span class="hidden md:inline w-[1px] h-3.5 bg-slate-300"></span>
+          <b id="headerViewTitle" class="text-[14.5px] font-extrabold text-slate-900 truncate">담당 종합 현황</b>
+          <span class="hidden sm:inline-flex d5-badge neutral ml-1">1KK = 100만원</span>
+        </div>
 
-      <div class="text-[13px] text-neutral-500 font-medium mb-2.5" id="photoStoreNameLabel"></div>
-
-      <div class="mb-3.5">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14px] font-extrabold text-neutral-900">매장 전체 사진</span>
-          <label class="text-[11px] font-bold text-neutral-500 cursor-pointer hover:text-black">
-            📷 전체 사진 변경
-            <input type="file" accept="image/*" class="hidden" onchange="uploadStorePhoto(this, 'WIDE')" />
+        <!-- 핵심 컨트롤: 기준일 선택 + [강남담당 전체 ↔ D5 제외] 토글 + [장표 사진 등록 / 원본 보기] -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 기준일 드롭다운 -->
+          <label class="flex items-center gap-1.5 bg-slate-50 border border-[#dce1ea] rounded-xl px-3 py-1.5 text-[12.5px]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a50034" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <select id="dateSelect" aria-label="조회 기준일" class="bg-transparent border-0 font-extrabold text-slate-800 focus:outline-none cursor-pointer tabular-nums pr-1">
+              <option value="2026-11-30" selected>2026-11-30 (11월 마감 확정)</option>
+              <option value="2026-12-01">2026-12-01 (일마감 샘플)</option>
+            </select>
           </label>
+
+          <!-- [강남담당 전체] ↔ [D5 제외] 핵심 토글 -->
+          <div class="scope-tabs" role="group" aria-label="집계 기준 전환">
+            <button type="button" id="scopeAllBtn" class="scope-btn active">강남담당 전체</button>
+            <button type="button" id="scopeExBtn" class="scope-btn">D5 제외</button>
+          </div>
+
+          <!-- [장표 사진 등록 / 원본 보기] 모달 버튼 -->
+          <button type="button" id="openSheetModalBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-[12.5px] font-bold shadow-sm hover:opacity-95 transition" style="background:#a50034;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span>장표 사진 등록 / 원본 보기</span>
+          </button>
         </div>
-        <label class="block relative rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100 cursor-pointer">
-          <img id="photoWideImg" src="" alt="매장 전체 사진" class="w-full h-[130px] object-cover" />
-          <input type="file" accept="image/*" class="hidden" onchange="uploadStorePhoto(this, 'WIDE')" />
-        </label>
+      </header>
+
+      <!-- 모바일 전용 상단 빠른 메뉴 탭 -->
+      <div class="lg:hidden bg-white border-b border-[#e6e9ef] px-3 py-2 flex gap-1.5 overflow-x-auto">
+        <button type="button" data-nav="overview" class="m-nav-item nav-trigger px-3 py-1.5 rounded-lg text-[12.5px] font-bold bg-[#faedf2] text-[#a50034] shrink-0">담당 종합 현황</button>
+        <button type="button" data-nav="benchmark" class="m-nav-item nav-trigger px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-600 shrink-0">전사·타담당 비교</button>
+        <button type="button" data-nav="teams" class="m-nav-item nav-trigger px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-600 shrink-0">실행팀·리그 현황</button>
+        <button type="button" data-nav="branches" class="m-nav-item nav-trigger px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-600 shrink-0">지점별 상세 & Red</button>
       </div>
 
-      <div class="mb-3.5">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14px] font-extrabold text-neutral-900" id="photoZoomTitleLabel">POP 확대 사진</span>
+      <!-- 메인 콘텐츠 영역 -->
+      <main class="w-full max-w-[1520px] mx-auto px-4 sm:px-7 py-6 flex-1">
+        <!-- 페이지 타이틀 & 요약 브리핑 배너 -->
+        <div class="mb-5">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-[11px] font-extrabold tracking-[1.8px] text-slate-400">LG ELECTRONICS BEST SHOP · GANGNAM</span>
+            <span id="statusBadge" class="d5-badge green">11월 마감 확정</span>
+            <span id="scopeStateBadge" class="d5-badge red">강남담당 전체 기준</span>
+          </div>
+          <h1 class="text-[23px] sm:text-[28px] font-extrabold tracking-tight text-slate-900">강남담당 실적 & 전년비(YoY) 관리 대시보드</h1>
+        </div>
+
+        <section class="bg-white border border-[#e3e6ef] border-l-4 border-l-[#a50034] rounded-xl px-5 py-4 mb-6 shadow-[0_2px_10px_rgba(32,38,50,0.03)]">
           <div class="flex items-center gap-2">
-            <label class="text-[11px] font-bold text-neutral-500 cursor-pointer hover:text-black">
-              📷 확대 사진 변경
-              <input type="file" accept="image/*" class="hidden" onchange="uploadStorePhoto(this, 'ZOOM')" />
-            </label>
-            <span id="photoStatusBadge" class="text-[12px] font-bold px-2.5 py-0.5 rounded-md border">보완 요청</span>
+            <span class="text-[11px] font-extrabold tracking-[1.5px] text-[#a50034]">EXECUTIVE SUMMARY</span>
+            <span id="briefDateTag" class="text-[12px] font-semibold text-slate-400"></span>
           </div>
-        </div>
-        <label class="block relative rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100 cursor-pointer">
-          <img id="photoZoomImg" src="" alt="POP 확대 사진" class="w-full h-[130px] object-cover" />
-          <input type="file" accept="image/*" class="hidden" onchange="uploadStorePhoto(this, 'ZOOM')" />
-        </label>
-      </div>
+          <h2 id="briefHeadline" class="text-[15.5px] sm:text-[17.5px] font-extrabold text-slate-900 mt-0.5"></h2>
+          <p id="briefComment" class="text-[13.5px] text-slate-600 mt-1 leading-relaxed"></p>
+        </section>
 
-      <div class="mb-3.5">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[14px] font-extrabold text-neutral-900">실행팀 확인 의견</span>
-          <span id="photoUploaderMeta" class="text-[11px] text-neutral-400"></span>
-        </div>
-        <div id="photoFeedbackDisplay" class="bg-[#f5f6f8] rounded-xl p-3.5 text-[13.5px] text-neutral-800 leading-relaxed font-medium"></div>
-      </div>
-
-      <div class="mb-4">
-        <div class="text-[14px] font-extrabold text-neutral-900 mb-1.5">조치 후 사진</div>
-        <div id="afterPhotoPreviewWrap" class="hidden mb-2 relative rounded-xl overflow-hidden border border-emerald-500">
-          <img id="photoAfterImg" src="" class="w-full h-[115px] object-cover" />
-          <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">조치 후 촬영본</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <label class="border border-neutral-300 rounded-xl py-3 px-3 flex items-center justify-center gap-2 cursor-pointer bg-white active:bg-neutral-50">
-            <svg class="w-5 h-5 text-neutral-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
-            <span class="text-[13.5px] font-bold text-neutral-800">사진 추가</span>
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadStorePhoto(this, 'AFTER')" />
-          </label>
-          <label class="bg-[#f5f6f8] rounded-xl py-3 px-3 flex items-center justify-center cursor-pointer active:bg-neutral-200">
-            <span class="text-[13px] font-semibold text-neutral-500">촬영 또는 앨범 선택</span>
-            <input type="file" accept="image/*" class="hidden" onchange="uploadStorePhoto(this, 'AFTER')" />
-          </label>
-        </div>
-      </div>
-
-      <div class="mt-auto pt-1">
-        <button onclick="submitStorePhotosAction()" class="w-full lg-red-bg text-white text-[16px] font-extrabold py-4 rounded-xl shadow-sm transition">
-          사진 등록
-        </button>
-      </div>
-    </div>
-
-    <!-- 화면 1-D: ③ 금주 우수사례 -->
-    <div id="screen-BEST" class="p-5 flex-1 flex flex-col hidden">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-3">
-          <button onclick="navigateStoreScreen('HOME')" class="text-xl font-bold text-neutral-800 pr-1">←</button>
-          <h2 class="text-[20px] font-extrabold text-neutral-900">금주 우수사례</h2>
-        </div>
-        <select id="bestCaseSelect" onchange="changeBestCase(this.value)" class="text-xs font-bold bg-neutral-100 border border-neutral-200 rounded-lg px-2.5 py-1.5 text-neutral-800">
-        </select>
-      </div>
-
-      <div class="text-[13px] font-bold text-neutral-500 mb-0.5" id="bestCategoryLabel">상담 사례</div>
-      <h3 class="text-[22px] font-extrabold text-neutral-900 mb-3.5 tracking-tight" id="bestTitleLabel">구독 Care 지불가치 설명</h3>
-
-      <div class="rounded-xl overflow-hidden border border-neutral-200 mb-5 bg-neutral-100">
-        <img id="bestHeroImg" src="" alt="우수사례 이미지" class="w-full h-[185px] object-cover" />
-      </div>
-
-      <div class="mb-4">
-        <div class="text-[14px] font-extrabold text-neutral-900 mb-1.5" id="bestSec1Title">상담 상황</div>
-        <div class="bg-[#f5f6f8] rounded-xl p-3.5 text-[14px] font-medium text-neutral-800" id="bestSec1Body"></div>
-      </div>
-
-      <div class="mb-4">
-        <div class="text-[14px] font-extrabold text-neutral-900 mb-1.5" id="bestSec2Title">설명 방법</div>
-        <div class="bg-[#f5f6f8] rounded-xl p-3.5 text-[14px] font-medium text-neutral-800 leading-relaxed" id="bestSec2Body"></div>
-      </div>
-
-      <div class="mb-5">
-        <div class="text-[14px] font-extrabold text-neutral-900 mb-1.5">함께 활용할 자료</div>
-        <button onclick="openGuideDocModal('BEST')" class="w-full border border-neutral-200 rounded-xl p-3.5 flex items-center justify-between bg-white hover:bg-neutral-50 transition">
-          <div class="flex items-center gap-3">
-            <div class="w-6 h-6 flex items-center justify-center lg-red-text">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
+        <!-- ==================== 메뉴 1: 담당 종합 현황 ==================== -->
+        <div id="pane-overview" class="tab-pane space-y-6">
+          <section>
+            <div class="flex items-baseline justify-between flex-wrap gap-2 mb-3">
+              <div>
+                <h2 class="text-[17.5px] font-extrabold text-slate-900">강남담당 마스터 핵심 KPI (6종)</h2>
+                <p class="text-[12.5px] text-slate-500">카드 하단 <b class="text-slate-700">‘9~11월 추이 펼치기’</b>를 누르면 월별 마감 흐름을 즉시 비교합니다.</p>
+              </div>
+              <div class="text-[12px] text-slate-500">
+                단위: <b class="text-slate-700">1KK = 100만원</b> &nbsp;·&nbsp; 역신장 <span class="d5-badge red">△음수</span> &nbsp;신장 <span class="d5-badge green">+양수</span>
+              </div>
             </div>
-            <span class="text-[14px] font-bold text-neutral-800" id="bestAttachmentName">Care 지불가치 상담자료.pdf</span>
-          </div>
-          <span class="text-neutral-400 text-lg">›</span>
-        </button>
-      </div>
+            <div id="masterCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </section>
 
-      <div class="mt-auto pt-1">
-        <button onclick="openGuideDocModal('BEST')" class="w-full lg-red-bg text-white text-[16px] font-extrabold py-4 rounded-xl shadow-sm transition">
-          상담자료 열기
-        </button>
-      </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 인라인 SVG 추이 차트 -->
+            <section class="lg:col-span-8 bg-white border border-[#e6e9ef] rounded-xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-[16.5px] font-extrabold text-slate-900">월별 마감 및 당월 일별 시계열 추이</h2>
+                  <p class="text-[12.5px] text-slate-500">총판·매출의 전년비(YoY%) 방어 추이와 이동목표 달성률을 한눈에 점검합니다.</p>
+                </div>
+                <div class="scope-tabs">
+                  <button type="button" id="chartModeYoy" class="scope-btn active">전년비 YoY% 추이</button>
+                  <button type="button" id="chartModeRate" class="scope-btn">이동목표비 추이</button>
+                </div>
+              </div>
+              <div id="chartLegend" class="flex flex-wrap items-center gap-5 text-[12.5px] font-bold mb-2"></div>
+              <div class="overflow-x-auto">
+                <div id="svgChartBox" class="min-w-[500px]"></div>
+              </div>
+            </section>
+
+            <!-- 강남담당 전체 vs D5 제외 핵심 체력 비교 카드 -->
+            <section class="lg:col-span-4 bg-white border border-[#e6e9ef] rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-[16.5px] font-extrabold text-slate-900">강남 전체 vs D5 제외 대조</h2>
+                  <span class="d5-badge red">플래그십 착시 점검</span>
+                </div>
+                <p class="text-[12px] text-slate-500 mb-3">플래그십 D5 실적을 제외한 일반 지점군의 실질 진도율과 전년비 격차입니다.</p>
+                <div id="scopeCompareRows" class="divide-y divide-slate-100"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <button type="button" data-nav="benchmark" class="nav-trigger text-[13px] font-extrabold text-[#a50034] hover:underline">
+                  전사 · 타 6개 담당 비교 보기 →
+                </button>
+                <button type="button" data-nav="branches" class="nav-trigger text-[12.5px] font-bold text-slate-600 hover:text-slate-900">
+                  Red 지점 점검 →
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ==================== 메뉴 2: 전사 · 타 담당 비교 ==================== -->
+        <div id="pane-benchmark" class="tab-pane hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <section class="bg-white border border-[#e6e9ef] rounded-xl p-5">
+              <div class="flex items-center justify-between mb-1">
+                <h2 class="text-[16.5px] font-extrabold text-slate-900">담당별 총판 이동목표비 & 전년비(YoY%)</h2>
+                <span class="d5-badge red">총판 기준</span>
+              </div>
+              <p class="text-[12.5px] text-slate-500 mb-4">BS 전사 대비 강남담당·D5 제외 및 타 6개 담당(경원·경인·중부·서부·경북·경남) 위치</p>
+              <div id="divBarsCp" class="space-y-3.5"></div>
+            </section>
+
+            <section class="bg-white border border-[#e6e9ef] rounded-xl p-5">
+              <div class="flex items-center justify-between mb-1">
+                <h2 class="text-[16.5px] font-extrabold text-slate-900">담당별 매출 이동목표비 & 전년비(YoY%)</h2>
+                <span class="d5-badge green">매출 기준</span>
+              </div>
+              <p class="text-[12.5px] text-slate-500 mb-4">출하·매출 기준 이동목표 진도율 및 전년 동월 대비 신장률 비교</p>
+              <div id="divBarsSl" class="space-y-3.5"></div>
+            </section>
+          </div>
+
+          <section class="bg-white border border-[#e6e9ef] rounded-xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-[16.5px] font-extrabold text-slate-900">BS 전사 · 강남 · 타 6개 담당 실적 비교표</h2>
+                <p class="text-[12.5px] text-slate-500">단위: 1KK = 100만원 · 이동목표비 막대와 전년비 배지를 함께 표시합니다.</p>
+              </div>
+            </div>
+            <div class="d5-table-wrap">
+              <table class="d5-table" id="divisionTable"></table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 메뉴 3: 실행팀 · 리그 현황 ==================== -->
+        <div id="pane-teams" class="tab-pane hidden space-y-6">
+          <section>
+            <div class="flex items-baseline justify-between flex-wrap gap-2 mb-3">
+              <div>
+                <h2 class="text-[17.5px] font-extrabold text-slate-900">4개 실행팀(문석호 · 임찬울 · 김관수 · 이현우) 실적 요약</h2>
+                <p class="text-[12.5px] text-slate-500">실행팀 카드를 클릭하면 해당 실행팀 소속 지점 상세 화면으로 바로 이동합니다.</p>
+              </div>
+            </div>
+            <div id="teamCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+          </section>
+
+          <section class="bg-white border border-[#e6e9ef] rounded-xl p-5">
+            <h2 class="text-[16.5px] font-extrabold text-slate-900 mb-1">4개 실행팀 총판 · 매출 이동목표비 및 전년비 비교표</h2>
+            <p class="text-[12.5px] text-slate-500 mb-3">실행팀별 잔여목표 및 취소율·구독 비중을 나란히 점검합니다. (단위: KK, %)</p>
+            <div class="d5-table-wrap">
+              <table class="d5-table" id="teamTable"></table>
+            </div>
+          </section>
+
+          <section class="bg-white border border-[#e6e9ef] rounded-xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-[16.5px] font-extrabold text-slate-900">4개 리그(U/G · P · S/A · B/C) 소계 현황</h2>
+                <p class="text-[12.5px] text-slate-500">상단 <b>[강남담당 전체 ↔ D5 제외]</b> 스위치 전환 시 <b>U/G 리그</b> 및 전체 합계가 즉시 연동됩니다.</p>
+              </div>
+              <span id="leagueScopeLabel" class="d5-badge red">강남담당 전체 기준</span>
+            </div>
+            <div id="leagueCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4"></div>
+            <div class="d5-table-wrap">
+              <table class="d5-table" id="leagueTable"></table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 메뉴 4: 지점별 상세 & Red 시그널 ==================== -->
+        <div id="pane-branches" class="tab-pane hidden space-y-6">
+          <!-- 상단 Red 시그널 경고 요약 카드 3종 -->
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[17.5px] font-extrabold text-slate-900">Red 시그널 중점 점검 지점</h2>
+              <span class="text-[12px] text-slate-500">지점 배지를 누르면 아래 상세표에서 즉시 필터링됩니다.</span>
+            </div>
+            <div id="redSignalGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+          </section>
+
+          <!-- 가로 스크롤 없는 4개 탭 분리형 지점 테이블 -->
+          <section class="bg-white border border-[#e6e9ef] rounded-xl p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-[17px] font-extrabold text-slate-900">주요 지점 상세 실적표</h2>
+                <p class="text-[12.5px] text-slate-500">4개 지표 탭으로 나누어 모바일과 PC 모두 가로 스크롤 없이 열람합니다.</p>
+              </div>
+              <div class="scope-tabs overflow-x-auto max-w-full">
+                <button type="button" data-btab="yoy" class="btab-btn scope-btn active">전년비 집중</button>
+                <button type="button" data-btab="cp" class="btab-btn scope-btn">총판</button>
+                <button type="button" data-btab="sl" class="btab-btn scope-btn">매출</button>
+                <button type="button" data-btab="cs" class="btab-btn scope-btn">취소·구독</button>
+              </div>
+            </div>
+
+            <!-- 실행팀 · 리그 · 정렬 · 검색 필터 바 -->
+            <div class="flex flex-wrap items-end gap-3 mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <label class="text-[12px] font-bold text-slate-600 min-w-[130px]">
+                실행팀 필터
+                <select id="teamFilterSel" class="mt-1 block w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold">
+                  <option value="all">전체 실행팀</option>
+                  <option value="직할">직할 (D5)</option>
+                  <option value="문석호">문석호 팀</option>
+                  <option value="임찬울">임찬울 팀</option>
+                  <option value="김관수">김관수 팀</option>
+                  <option value="이현우">이현우 팀</option>
+                </select>
+              </label>
+
+              <label class="text-[12px] font-bold text-slate-600 min-w-[130px]">
+                리그 필터
+                <select id="leagueFilterSel" class="mt-1 block w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold">
+                  <option value="all">전체 리그</option>
+                  <option value="U/G">U/G 리그</option>
+                  <option value="P">P 리그</option>
+                  <option value="S/A">S/A 리그</option>
+                  <option value="B/C">B/C 리그</option>
+                </select>
+              </label>
+
+              <label class="text-[12px] font-bold text-slate-600 min-w-[165px]">
+                정렬 기준
+                <select id="branchSortSel" class="mt-1 block w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold">
+                  <option value="cpDesc">당월 총판 높은순</option>
+                  <option value="cpYoyAsc">총판 전년비 낮은순 (역신장)</option>
+                  <option value="cpRateAsc">총판 이동목표비 낮은순</option>
+                  <option value="slYoyAsc">매출 전년비 낮은순</option>
+                  <option value="canDesc">취소율 높은순</option>
+                </select>
+              </label>
+
+              <label class="text-[12px] font-bold text-slate-600 flex-1 min-w-[160px]">
+                지점명 검색
+                <input id="branchSearchInp" type="text" placeholder="지점명 입력 (예: 강남본점, 서초, 미사, 소하)" class="mt-1 block w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-[13px]" />
+              </label>
+
+              <button type="button" id="resetFilterBtn" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[12.5px] font-bold text-slate-700">
+                필터 초기화
+              </button>
+            </div>
+
+            <div class="d5-table-wrap">
+              <table class="d5-table" id="branchTable"></table>
+            </div>
+          </section>
+        </div>
+
+        <!-- 하단 출처 및 원칙 푸터 -->
+        <footer class="mt-8 pt-4 border-t border-[#e6e9ef] flex flex-col sm:flex-row justify-between gap-2 text-[12px] text-slate-400">
+          <span>자료 기준: 금액 단위 <b class="text-slate-600">1KK = 100만원</b> · 총판에서 취소금액을 임의 차감하지 않는 원본 기준</span>
+          <span id="footerDateInfo">조회 기준: 2026-11-30 (11월 마감 확정)</span>
+        </footer>
+      </main>
     </div>
   </div>
 
-  <!-- =========================================================
-       [모드 2] 👑 관리자 탭 (26개 지점 제출 내역 취합·검수 전용 화면)
-       ========================================================= -->
-  <div id="modeContainer-ADMIN" class="mobile-frame hidden">
-    <div class="p-5 flex-1 flex flex-col">
-      <div class="flex items-center justify-between mb-1">
-        <div class="flex items-center gap-1.5">
-          <div class="w-5 h-5 rounded-full lg-red-bg flex items-center justify-center text-white font-bold text-[10px]">LG</div>
-          <span class="text-xs font-extrabold text-neutral-800">강남담당 관리자·실행팀 관제 보드</span>
+  <!-- ==================== 심플 모달: 장표 사진 등록 / 원본 보기 ==================== -->
+  <div id="sheetModal" class="fixed inset-0 z-50 bg-slate-900/75 hidden items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl w-full max-w-[1060px] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- 모달 헤더 -->
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold tracking-[1.4px] text-[#a50034]">DAILY SHEET ARCHIVE</span>
+          <h3 class="text-[15.5px] font-extrabold text-slate-900">일별 장표 사진 등록 및 원본 확대 보기 (<span id="modalDateTitle"></span>)</h3>
         </div>
-        <span id="adminRoleTag" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-rose-50 lg-red-text">관리자 모드</span>
-      </div>
-      <h1 class="text-[22px] font-extrabold text-neutral-900 mb-4">전 지점 취합·점검 현황</h1>
-
-      <div class="grid grid-cols-3 gap-1 bg-[#f5f6f8] p-1 rounded-xl mb-4 text-xs font-extrabold">
-        <button onclick="switchAdminSubTab('ADMIN_PHOTO')" id="admTab-ADMIN_PHOTO" class="py-2.5 rounded-lg bg-white text-neutral-900 shadow-sm">
-          📸 조성사진 검수
-        </button>
-        <button onclick="switchAdminSubTab('ADMIN_PERF')" id="admTab-ADMIN_PERF" class="py-2.5 rounded-lg text-neutral-500">
-          📊 집중실적 집계
-        </button>
-        <button onclick="switchAdminSubTab('ADMIN_MANAGE')" id="admTab-ADMIN_MANAGE" class="py-2.5 rounded-lg text-neutral-500">
-          📢 과제·지점관리
-        </button>
-      </div>
-
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-3" id="adminRegionTabs"></div>
-
-      <!-- 서브탭 1: 매장 조성 사진 26개점 취합 & 의견/판정 -->
-      <div id="admSection-ADMIN_PHOTO" class="space-y-3">
-        <div class="relative">
-          <select id="adminPhotoTaskSelect" onchange="changePhotoTask(this.value)" class="w-full appearance-none bg-[#f5f6f8] border border-neutral-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-neutral-900">
-          </select>
-          <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500">⌄</span>
-        </div>
-
-        <div class="grid grid-cols-4 gap-1.5 text-center" id="adminPhotoStatusFilter"></div>
-        <div id="adminPhotoCardList" class="space-y-3 pt-1"></div>
-      </div>
-
-      <!-- 서브탭 2: 금주 집중 실적 26개점 총괄 집계표 -->
-      <div id="admSection-ADMIN_PERF" class="hidden space-y-3">
-        <div class="relative">
-          <select id="adminPerfCampaignSelect" onchange="changePerfCampaign(this.value)" class="w-full appearance-none bg-[#f5f6f8] border border-neutral-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-neutral-900">
-          </select>
-          <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500">⌄</span>
-        </div>
-
-        <div id="adminPerfSummaryCard" class="p-4 rounded-xl bg-neutral-900 text-white grid grid-cols-3 gap-2 text-center"></div>
-
-        <div class="border border-neutral-200 rounded-xl overflow-hidden">
-          <div class="bg-[#f5f6f8] px-3.5 py-2.5 text-xs font-extrabold text-neutral-600 flex justify-between">
-            <span>지점명 · 지점장 (권역)</span>
-            <span>이번 주 누적 실적</span>
-          </div>
-          <div id="adminPerfTableList" class="divide-y divide-neutral-100 text-xs"></div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-[12px] font-bold shadow-sm hover:opacity-95" style="background:#a50034;">
+            <input id="sheetFileInput" type="file" accept="image/*" class="hidden" />
+            <span>+ 사진 파일 선택</span>
+          </label>
+          <button type="button" id="zoomOutBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[12px] font-bold hover:bg-slate-100">축소 -</button>
+          <span id="zoomPctLabel" class="text-[12px] font-extrabold w-12 text-center tabular-nums">100%</span>
+          <button type="button" id="zoomInBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[12px] font-bold hover:bg-slate-100">확대 +</button>
+          <button type="button" id="resetZoomBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[12px] font-bold hover:bg-slate-100">100%</button>
+          <button type="button" id="closeSheetModalBtn" class="ml-1 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-[12px] font-bold hover:bg-slate-700">닫기</button>
         </div>
       </div>
 
-      <!-- 서브탭 3: 공지 확인율 & 신규 과제 등록 & 26개 지점장 생년월일 관리 -->
-      <div id="admSection-ADMIN_MANAGE" class="hidden space-y-4 text-xs">
-        <div class="border border-neutral-200 rounded-xl p-3.5 space-y-2">
-          <div class="font-extrabold text-sm text-neutral-900">📋 담당 소식 · 중요 공지 지점 확인율</div>
-          <div id="adminNoticeReadList" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-[#f5f6f8] rounded-xl p-3.5 space-y-2">
-          <div class="font-extrabold text-sm text-neutral-900">➕ 신규 매장 조성 취합 과제 등록</div>
-          <input id="admNewPhotoTitle" type="text" placeholder="예: 11월 주말 행사 POP 조성" class="w-full bg-white border border-neutral-300 rounded-lg p-2.5 font-bold" />
-          <input id="admNewPhotoZoom" type="text" value="POP 확대 사진" placeholder="확대 사진 라벨명" class="w-full bg-white border border-neutral-300 rounded-lg p-2" />
-          <button onclick="addNewPhotoTask()" class="w-full lg-red-bg text-white font-extrabold py-2.5 rounded-lg">
-            26개 전 지점 조성 과제 발령
-          </button>
-        </div>
-
-        <div class="bg-[#f5f6f8] rounded-xl p-3.5 space-y-2">
-          <div class="font-extrabold text-sm text-neutral-900">➕ 신규 금주 집중 실적 주제 등록</div>
-          <input id="admNewPerfTitle" type="text" placeholder="예: 웨딩·입주 고객 초청 예약" class="w-full bg-white border border-neutral-300 rounded-lg p-2.5 font-bold" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="admNewPerfL1" type="text" value="TM 완료 고객" placeholder="항목 1 명칭" class="bg-white border border-neutral-300 rounded-lg p-2" />
-            <input id="admNewPerfL2" type="text" value="방문 예약 고객" placeholder="항목 2 명칭" class="bg-white border border-neutral-300 rounded-lg p-2" />
-          </div>
-          <button onclick="addNewPerfCampaign()" class="w-full bg-neutral-900 text-white font-extrabold py-2.5 rounded-lg">
-            신규 집중 실적 항목 추가
-          </button>
-        </div>
-
-        <div class="border border-neutral-200 rounded-xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sm text-neutral-900">🔐 지점장 생년월일 현황 (stores.js 연동)</span>
-            <span class="text-[10px] text-neutral-400">수정: stores.js 파일 편집</span>
-          </div>
-          <div id="adminManagerBirthList" class="max-h-60 overflow-y-auto divide-y divide-neutral-100"></div>
-        </div>
+      <!-- 안내 바 -->
+      <div class="px-5 py-2.5 bg-rose-50/70 border-b border-rose-100 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-slate-700">
+        <span>💡 상단 <b>[+ 사진 파일 선택]</b>을 누르거나, 장표 캡처 후 이 창에서 <b>Ctrl + V</b>로 붙여넣으면 현재 기준일에 원본 이미지가 등록됩니다.</span>
+        <button type="button" id="clearPhotoBtn" class="hidden text-[12px] font-bold text-[#a50034] underline">등록된 사진 지우기</button>
       </div>
+
+      <!-- 이미지 프리뷰 / 확대 스크롤 뷰어 -->
+      <div id="sheetViewerArea" class="flex-1 overflow-auto p-5 bg-slate-100 flex items-start justify-center min-h-[360px]"></div>
     </div>
   </div>
 
-  <!-- ==========================================
-       모달: 담당 소식 / 안내자료 열람 및 지점 확인 체크
-       ========================================== -->
-  <div id="docViewerModal" class="fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-[440px] rounded-t-2xl sm:rounded-2xl p-5 max-h-[88vh] overflow-y-auto flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-neutral-200">
-        <span id="docModalTag" class="text-xs font-extrabold lg-red-text">담당 소식</span>
-        <button onclick="closeDocModal()" class="text-neutral-400 hover:text-black text-xl font-bold">✕</button>
-      </div>
-      <h3 id="docModalTitle" class="text-lg font-extrabold text-neutral-900 mt-3"></h3>
-      <p id="docModalSub" class="text-xs text-neutral-500 mt-0.5 mb-4"></p>
-      <div id="docModalBody" class="bg-[#f5f6f8] rounded-xl p-4 text-sm text-neutral-800 space-y-2 leading-relaxed"></div>
+  <!-- 토스트 알림 -->
+  <div id="toastEl" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] hidden px-5 py-2.5 rounded-xl bg-slate-900 text-white text-[13px] font-bold shadow-xl"></div>
 
-      <div class="mt-5 pt-3 border-t border-neutral-200 flex items-center justify-between">
-        <span id="docReadStatusText" class="text-xs font-bold text-neutral-600"></span>
-        <button onclick="markNoticeConfirmed()" class="lg-red-bg text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">
-          ✔ 지점 확인 완료 체크
-        </button>
-      </div>
-    </div>
-  </div>
-
-<script>
-  /********************************************************************
-   * 1. 외부 stores.js 데이터 로드 및 파이어베이스 설정
-   ********************************************************************/
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyD3pSOjuFXZZg81RXnISJ0GnVJy169whBM",
-    authDomain: "gangnam-board.firebaseapp.com",
-    projectId: "gangnam-board",
-    storageBucket: "gangnam-board.firebasestorage.app",
-    messagingSenderId: "423572403437",
-    appId: "1:423572403437:web:accee168c9197331eac8e4",
-    measurementId: "G-H9WFVFWJ9H"
-  };
-
-  // stores.js에서 불러오되, 파일 누락 시에도 에러가 나지 않도록 안전장치 포함
-  const ADMIN_PIN = (window.AUTH_CONFIG && window.AUTH_CONFIG.ADMIN_PIN) ? window.AUTH_CONFIG.ADMIN_PIN : "7273";
-  const EXEC_PIN  = (window.AUTH_CONFIG && window.AUTH_CONFIG.EXEC_PIN)  ? window.AUTH_CONFIG.EXEC_PIN  : "1234";
-  const STORES    = (window.STORES && window.STORES.length > 0) ? window.STORES : [
-    { id: 'S14', name: '문정본점', manager: '신현수', empNo: '13838', birth: '871207', exec: '임찬울' }
-  ];
-
-  function getStoreWideDefaultSvg(storeName) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260" viewBox="0 0 600 260">
-      <rect width="600" height="175" fill="#d6d1c7"/>
-      <rect y="175" width="600" height="85" fill="#ece8e1"/>
-      <rect x="20" y="18" width="560" height="24" fill="#27272a" rx="3"/>
-      <text x="50" y="34" fill="#ffffff" font-size="11" font-family="sans-serif" font-weight="bold">LG Objet Collection</text>
-      <text x="450" y="34" fill="#fca5a5" font-size="11" font-family="sans-serif" font-weight="bold">${storeName} 매장 전체</text>
-      <rect x="35" y="60" width="44" height="115" fill="#18181b" rx="4"/>
-      <circle cx="57" cy="92" r="14" fill="#3f3f46" stroke="#71717a" stroke-width="2"/>
-      <circle cx="57" cy="142" r="14" fill="#3f3f46" stroke="#71717a" stroke-width="2"/>
-      <rect x="88" y="60" width="44" height="115" fill="#f4f4f5" stroke="#d4d4d8" rx="4"/>
-      <circle cx="110" cy="92" r="14" fill="#27272a"/>
-      <circle cx="110" cy="142" r="14" fill="#27272a"/>
-      <rect x="141" y="60" width="44" height="115" fill="#274036" rx="4"/>
-      <circle cx="163" cy="92" r="14" fill="#18181b"/>
-      <circle cx="163" cy="142" r="14" fill="#18181b"/>
-      <rect x="215" y="135" width="160" height="65" fill="#ffffff" stroke="#d4d4d8" stroke-width="2" rx="6"/>
-      <rect x="245" y="112" width="28" height="32" fill="#B8002E" rx="2"/>
-      <rect x="295" y="112" width="28" height="32" fill="#B8002E" rx="2"/>
-      <rect x="405" y="52" width="52" height="123" fill="#e4e4e7" stroke="#a1a1aa" rx="3"/>
-      <rect x="465" y="52" width="52" height="123" fill="#f4f4f5" stroke="#a1a1aa" rx="3"/>
-      <rect x="525" y="52" width="48" height="123" fill="#3f3f46" rx="3"/>
-    </svg>`;
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-  }
-
-  function getPopZoomDefaultSvg() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260" viewBox="0 0 600 260">
-      <rect width="600" height="260" fill="#e5e7eb"/>
-      <rect x="55" y="55" width="180" height="195" rx="24" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="3"/>
-      <ellipse cx="145" cy="85" rx="68" ry="22" fill="#27272a"/>
-      <rect x="260" y="18" width="235" height="230" rx="8" fill="#B8002E" stroke="#ffffff" stroke-width="2"/>
-      <text x="377" y="68" fill="#ffffff" font-size="24" font-family="sans-serif" font-weight="bold" text-anchor="middle">LG ThinQ.</text>
-      <text x="377" y="102" fill="#ffe4e6" font-size="16" font-family="sans-serif" font-weight="bold" text-anchor="middle">더 스마트한</text>
-      <text x="377" y="126" fill="#ffe4e6" font-size="16" font-family="sans-serif" font-weight="bold" text-anchor="middle">일상의 시작</text>
-      <rect x="300" y="155" width="155" height="95" rx="8" fill="#ffffff" stroke="#e4e4e7" stroke-width="2"/>
-      <text x="365" y="192" fill="#B8002E" font-size="16" font-family="sans-serif" font-weight="bold" text-anchor="middle">LG 구독</text>
-    </svg>`;
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-  }
-
-  function getBestPracticeHeroSvg() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-      <rect width="600" height="360" fill="#27272a"/>
-      <rect x="280" y="0" width="320" height="360" fill="#18181b"/>
-      <circle cx="555" cy="65" r="15" fill="#B8002E"/>
-      <text x="555" y="70" fill="#ffffff" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="middle">LG</text>
-      <g transform="rotate(-3 310 190)">
-        <rect x="135" y="55" width="340" height="235" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-        <text x="305" y="92" fill="#0f172a" font-size="15" font-family="sans-serif" font-weight="bold" text-anchor="middle">LG 구독 Care | 가전 케어 서비스</text>
-        <rect x="165" y="112" width="75" height="68" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
-        <text x="202" y="160" fill="#334155" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">필터 교체</text>
-        <rect x="267" y="112" width="75" height="68" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
-        <text x="304" y="160" fill="#334155" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">방문 세척</text>
-        <rect x="370" y="112" width="75" height="68" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
-        <text x="407" y="160" fill="#334155" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">무상 A/S</text>
-        <rect x="165" y="196" width="75" height="68" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
-        <text x="202" y="244" fill="#334155" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">성능 점검</text>
-        <rect x="267" y="196" width="75" height="68" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
-        <text x="304" y="244" fill="#334155" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">소모품 교체</text>
-        <rect x="370" y="196" width="75" height="68" rx="6" fill="#fff1f2" stroke="#B8002E" stroke-width="1.5"/>
-        <text x="407" y="244" fill="#B8002E" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">토탈 케어</text>
-      </g>
-    </svg>`;
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-  }
-
-  function createInitialData() {
-    const data = {
-      notices: [
+  <!-- ==================== 애플리케이션 스크립트 ==================== -->
+  <script>
+    (function () {
+      /* 9~10월 과거 마감 추이 (마스터 카드 <details> 아코디언 및 차트용) */
+      const PAST_MONTHS = [
         {
-          id: 'N1',
-          tab: 'NOTICE',
-          title: '담당 주간회의록',
-          sub: '금주 주요 결정사항',
-          content: [
-            '1. [키친] 핏앤맥스 및 시그니처 냉장고 내부 비닐 제거·전시모드 상시 점등 및 틈새 바닥 쫄대 마감 철저',
-            '2. [리빙] 워시콤보 및 청소로봇 로니 핵심 동선(웨딩존·구독존) 전면 진열 및 후면 선정리함 수납',
-            '3. [MS/ES] 상담 집중존 대형 TV·모니터 뒷선 매립 및 하이드로타워 맥스 POP 오와 열 정렬',
-            '4. [공통] 지점장 휴무일 및 실행팀 방문 간격 공백 없이 매장 조성 취합 사진 기한 내 등록'
-          ],
-          confirmedStores: ['S14', 'S01', 'S02', 'S07']
+          ym: "2026-09 (마감)", short: "9월 마감",
+          all:  { cpTarget: 22200, cpMonthly: 19092, cpRate: 86.0, cpYoy: -5.4, slTarget: 22500, slMonthly: 19485, slRate: 86.6, slYoy: -4.8, slRemain: 3015, cancelMonthly: 2690, cancelRate: 14.1, subMonthly: 7637, subShare: 40.0, subYoy: 18.6 },
+          exD5: { cpTarget: 17100, cpMonthly: 14330, cpRate: 83.8, cpYoy: -7.1, slTarget: 17350, slMonthly: 14660, slRate: 84.5, slYoy: -6.2, slRemain: 2690, cancelMonthly: 2078, cancelRate: 14.5, subMonthly: 5875, subShare: 41.0, subYoy: 16.8 }
         },
         {
-          id: 'N2',
-          tab: 'NOTICE',
-          title: '대표이사님 실행요청사항',
-          sub: '지점 실행사항과 완료 기한',
-          content: [
-            '1. 매장 내 불용 소형 OS 집기 및 소물 창고 이동으로 고객 동선 개방감 확보',
-            '2. 매장 내 철제 스탠드 흰색 통일 교체 및 코너별 상단 사인물 위치 일치',
-            '3. 주말 만기도래 고객 TM 집중 실행 및 방문 예약 고객 상담 테이블 안내문 표준 배치',
-            '4. 교원 제휴 상품 안내 시 법무 가이드 준수(환급형·혜택 용어 사용 필수)'
+          ym: "2026-10 (마감)", short: "10월 마감",
+          all:  { cpTarget: 22400, cpMonthly: 18592, cpRate: 83.0, cpYoy: -7.2, slTarget: 22700, slMonthly: 19023, slRate: 83.8, slYoy: -6.1, slRemain: 3677, cancelMonthly: 2863, cancelRate: 15.4, subMonthly: 7660, subShare: 41.2, subYoy: 16.4 },
+          exD5: { cpTarget: 17200, cpMonthly: 13846, cpRate: 80.5, cpYoy: -9.3, slTarget: 17450, slMonthly: 14222, slRate: 81.5, slYoy: -8.0, slRemain: 3228, cancelMonthly: 2188, cancelRate: 15.8, subMonthly: 5760, subShare: 41.6, subYoy: 14.5 }
+        }
+      ];
+
+      /* 기준일별 전체 스냅샷 데이터 (2026-11-30 마감 확정 & 2026-12-01 일마감 샘플) */
+      const SNAPSHOTS = {
+        "2026-11-30": {
+          date: "2026-11-30",
+          title: "2026-11-30 (11월 마감 확정)",
+          shortLabel: "11월 마감",
+          status: "11월 마감 확정",
+          isClosed: true,
+          headline: "11월 마감 강남담당 총판 18,389KK(81.5%) · 매출 18,865KK(82.4%) — 전사 대비 이동목표 +4.2%p 우위",
+          comment: "BS 전사 총판(117,667KK / 77.3% / YoY △14.2%) 대비 강남담당은 YoY △8.6%로 역신장 폭을 크게 방어했습니다. 다만 D5 제외 시 총판 이동목표비 79.1%(YoY △11.3%)로 미사·목동·소하본점 등 역신장 지점 집중 관리가 필요합니다.",
+          summary: {
+            all: {
+              cpTarget: 22558, cpDaily: 742, cpMonthly: 18389, cpRate: 81.5, cpYoy: -8.6, bsCpYoy: -14.2,
+              slTarget: 22889, slMonthly: 18865, slRate: 82.4, slYoy: -7.4, bsSlYoy: -12.6, slRemain: 4024,
+              cancelDaily: 42, cancelMonthly: 2942, cancelRate: 16.0,
+              subMonthly: 7907, subShare: 43.0, subYoy: 15.8, partnerCases: 312
+            },
+            exD5: {
+              cpTarget: 17358, cpDaily: 554, cpMonthly: 13729, cpRate: 79.1, cpYoy: -11.3, bsCpYoy: -14.2,
+              slTarget: 17639, slMonthly: 14085, slRate: 79.9, slYoy: -9.8, bsSlYoy: -12.6, slRemain: 3554,
+              cancelDaily: 33, cancelMonthly: 2265, cancelRate: 16.5,
+              subMonthly: 6013, subShare: 43.8, subYoy: 13.4, partnerCases: 228
+            }
+          },
+          divisions: [
+            { key: "BS",   name: "BS 전사",  cpTarget: 152226, cpMonthly: 117667, cpRate: 77.3, cpYoy: -14.2, slTarget: 155447, slMonthly: 122379, slRate: 78.7, slYoy: -12.6, slRemain: 33068, cancelRate: 15.7 },
+            { key: "GN",   name: "강남담당", cpTarget: 22558,  cpMonthly: 18389,  cpRate: 81.5, cpYoy: -8.6,  slTarget: 22889,  slMonthly: 18865,  slRate: 82.4, slYoy: -7.4,  slRemain: 4024,  cancelRate: 16.0 },
+            { key: "EXD5", name: "D5 제외",  cpTarget: 17358,  cpMonthly: 13729,  cpRate: 79.1, cpYoy: -11.3, slTarget: 17639,  slMonthly: 14085,  slRate: 79.9, slYoy: -9.8,  slRemain: 3554,  cancelRate: 16.5 },
+            { key: "GW",   name: "경원담당", cpTarget: 21582,  cpMonthly: 15710,  cpRate: 72.8, cpYoy: -16.4, slTarget: 22128,  slMonthly: 16354,  slRate: 73.9, slYoy: -14.2, slRemain: 5774,  cancelRate: 17.0 },
+            { key: "GI",   name: "경인담당", cpTarget: 21960,  cpMonthly: 17325,  cpRate: 78.9, cpYoy: -12.9, slTarget: 22490,  slMonthly: 17768,  slRate: 79.0, slYoy: -11.5, slRemain: 4722,  cancelRate: 14.5 },
+            { key: "JB",   name: "중부담당", cpTarget: 21680,  cpMonthly: 17192,  cpRate: 79.3, cpYoy: -13.5, slTarget: 22180,  slMonthly: 17620,  slRate: 79.4, slYoy: -12.1, slRemain: 4560,  cancelRate: 14.5 },
+            { key: "SB",   name: "서부담당", cpTarget: 22140,  cpMonthly: 17741,  cpRate: 80.1, cpYoy: -11.8, slTarget: 22706,  slMonthly: 18050,  slRate: 79.5, slYoy: -10.9, slRemain: 4656,  cancelRate: 15.4 },
+            { key: "GB",   name: "경북담당", cpTarget: 19800,  cpMonthly: 16058,  cpRate: 81.1, cpYoy: -15.9, slTarget: 20324,  slMonthly: 15528,  slRate: 76.4, slYoy: -15.4, slRemain: 4796,  cancelRate: 15.7 },
+            { key: "GNM",  name: "경남담당", cpTarget: 22506,  cpMonthly: 15252,  cpRate: 67.8, cpYoy: -18.2, slTarget: 22730,  slMonthly: 20194,  slRate: 88.8, slYoy: -13.8, slRemain: 2536,  cancelRate: 16.2 }
           ],
-          confirmedStores: ['S14', 'S02', 'S07', 'S15']
+          teams: [
+            { name: "문석호", role: "1실행팀", cpTarget: 4680, cpMonthly: 3912, cpRate: 83.6, cpYoy: -6.8,  slTarget: 4750, slMonthly: 4015, slRate: 84.5, slYoy: -5.5,  slRemain: 735,  cancelRate: 14.8, subShare: 43.5 },
+            { name: "임찬울", role: "2실행팀", cpTarget: 4250, cpMonthly: 3180, cpRate: 74.8, cpYoy: -13.9, slTarget: 4320, slMonthly: 3310, slRate: 76.6, slYoy: -11.8, slRemain: 1010, cancelRate: 17.9, subShare: 44.1 },
+            { name: "김관수", role: "3실행팀", cpTarget: 4460, cpMonthly: 3585, cpRate: 80.4, cpYoy: -10.5, slTarget: 4540, slMonthly: 3690, slRate: 81.3, slYoy: -8.9,  slRemain: 850,  cancelRate: 16.2, subShare: 43.9 },
+            { name: "이현우", role: "4실행팀", cpTarget: 3968, cpMonthly: 3052, cpRate: 76.9, cpYoy: -14.6, slTarget: 4029, slMonthly: 3070, slRate: 76.2, slYoy: -13.4, slRemain: 959,  cancelRate: 17.4, subShare: 43.6 }
+          ],
+          leaguesAll: [
+            { code: "U/G", desc: "초대형 플래그십 · 본점", cnt: 5, cpTarget: 10520, cpMonthly: 9125, cpRate: 86.7, cpYoy: -4.4,  slTarget: 10680, slMonthly: 9380, slRate: 87.8, slYoy: -3.5,  slRemain: 1300, cancelRate: 14.9 },
+            { code: "P",   desc: "주력 거점 본점 리그",    cnt: 7, cpTarget: 6420,  cpMonthly: 5084, cpRate: 79.2, cpYoy: -10.8, slTarget: 6510,  slMonthly: 5210, slRate: 80.0, slYoy: -9.2,  slRemain: 1300, cancelRate: 16.4 },
+            { code: "S/A", desc: "중형 상권 거점 리그",    cnt: 6, cpTarget: 3890,  cpMonthly: 2960, cpRate: 76.1, cpYoy: -14.2, slTarget: 3940,  slMonthly: 3025, slRate: 76.8, slYoy: -12.6, slRemain: 915,  cancelRate: 17.6 },
+            { code: "B/C", desc: "입점 · 소형 상권 리그",  cnt: 5, cpTarget: 1728,  cpMonthly: 1220, cpRate: 70.6, cpYoy: -18.5, slTarget: 1759,  slMonthly: 1250, slRate: 71.1, slYoy: -16.9, slRemain: 509,  cancelRate: 19.2 }
+          ],
+          leaguesExD5: [
+            { code: "U/G", desc: "본점 리그 (D5 제외)",    cnt: 4, cpTarget: 5320,  cpMonthly: 4465, cpRate: 83.9, cpYoy: -6.9,  slTarget: 5430,  slMonthly: 4600, slRate: 84.7, slYoy: -5.6,  slRemain: 830,  cancelRate: 15.3 },
+            { code: "P",   desc: "주력 거점 본점 리그",    cnt: 7, cpTarget: 6420,  cpMonthly: 5084, cpRate: 79.2, cpYoy: -10.8, slTarget: 6510,  slMonthly: 5210, slRate: 80.0, slYoy: -9.2,  slRemain: 1300, cancelRate: 16.4 },
+            { code: "S/A", desc: "중형 상권 거점 리그",    cnt: 6, cpTarget: 3890,  cpMonthly: 2960, cpRate: 76.1, cpYoy: -14.2, slTarget: 3940,  slMonthly: 3025, slRate: 76.8, slYoy: -12.6, slRemain: 915,  cancelRate: 17.6 },
+            { code: "B/C", desc: "입점 · 소형 상권 리그",  cnt: 5, cpTarget: 1728,  cpMonthly: 1220, cpRate: 70.6, cpYoy: -18.5, slTarget: 1759,  slMonthly: 1250, slRate: 71.1, slYoy: -16.9, slRemain: 509,  cancelRate: 19.2 }
+          ],
+          branches: [
+            { name: "강남본점 D5", team: "직할",   league: "U/G", isD5: true,  cpTarget: 5200, cpDaily: 188, cpMonthly: 4660, cpRate: 89.6, cpYoy: -1.8,  slTarget: 5250, slMonthly: 4780, slRate: 91.0, slYoy: -1.2,  slRemain: 470, cancelAmt: 677, cancelRate: 14.5, subAmt: 1894, subShare: 40.6, subYoy: 22.4 },
+            { name: "서초본점",    team: "문석호", league: "U/G", isD5: false, cpTarget: 1950, cpDaily: 74,  cpMonthly: 1690, cpRate: 86.7, cpYoy: -4.1,  slTarget: 1980, slMonthly: 1735, slRate: 87.6, slYoy: -3.2,  slRemain: 245, cancelAmt: 245, cancelRate: 14.5, subAmt: 735,  subShare: 43.5, subYoy: 18.5 },
+            { name: "대치본점",    team: "문석호", league: "U/G", isD5: false, cpTarget: 1720, cpDaily: 62,  cpMonthly: 1455, cpRate: 84.6, cpYoy: -6.2,  slTarget: 1750, slMonthly: 1495, slRate: 85.4, slYoy: -5.1,  slRemain: 255, cancelAmt: 218, cancelRate: 15.0, subAmt: 640,  subShare: 44.0, subYoy: 16.2 },
+            { name: "양천본점",    team: "김관수", league: "U/G", isD5: false, cpTarget: 1650, cpDaily: 58,  cpMonthly: 1320, cpRate: 80.0, cpYoy: -8.4,  slTarget: 1700, slMonthly: 1370, slRate: 80.6, slYoy: -7.2,  slRemain: 330, cancelAmt: 212, cancelRate: 16.1, subAmt: 581,  subShare: 44.0, subYoy: 15.1 },
+            { name: "송파본점",    team: "임찬울", league: "P",   isD5: false, cpTarget: 1420, cpDaily: 49,  cpMonthly: 1152, cpRate: 81.1, cpYoy: -9.2,  slTarget: 1450, slMonthly: 1185, slRate: 81.7, slYoy: -8.0,  slRemain: 265, cancelAmt: 182, cancelRate: 15.8, subAmt: 512,  subShare: 44.4, subYoy: 14.3 },
+            { name: "강동본점",    team: "임찬울", league: "P",   isD5: false, cpTarget: 1280, cpDaily: 41,  cpMonthly: 968,  cpRate: 75.6, cpYoy: -13.8, slTarget: 1300, slMonthly: 1012, slRate: 77.8, slYoy: -11.5, slRemain: 288, cancelAmt: 174, cancelRate: 18.0, subAmt: 430,  subShare: 44.4, subYoy: 11.8 },
+            { name: "목동본점",    team: "김관수", league: "P",   isD5: false, cpTarget: 1240, cpDaily: 38,  cpMonthly: 890,  cpRate: 71.8, cpYoy: -15.6, slTarget: 1260, slMonthly: 935,  slRate: 74.2, slYoy: -13.4, slRemain: 325, cancelAmt: 156, cancelRate: 17.5, subAmt: 392,  subShare: 44.0, subYoy: 10.6 },
+            { name: "관악본점",    team: "이현우", league: "P",   isD5: false, cpTarget: 1180, cpDaily: 39,  cpMonthly: 924,  cpRate: 78.3, cpYoy: -11.9, slTarget: 1200, slMonthly: 948,  slRate: 79.0, slYoy: -10.2, slRemain: 252, cancelAmt: 152, cancelRate: 16.5, subAmt: 406,  subShare: 43.9, subYoy: 12.9 },
+            { name: "미사본점",    team: "임찬울", league: "S/A", isD5: false, cpTarget: 1120, cpDaily: 31,  cpMonthly: 752,  cpRate: 67.1, cpYoy: -18.9, slTarget: 1140, slMonthly: 788,  slRate: 69.1, slYoy: -16.8, slRemain: 352, cancelAmt: 161, cancelRate: 21.4, subAmt: 326,  subShare: 43.4, subYoy: 7.8  },
+            { name: "소하본점",    team: "김관수", league: "S/A", isD5: false, cpTarget: 1050, cpDaily: 29,  cpMonthly: 718,  cpRate: 68.4, cpYoy: -16.4, slTarget: 1070, slMonthly: 745,  slRate: 69.6, slYoy: -14.9, slRemain: 325, cancelAmt: 148, cancelRate: 20.6, subAmt: 312,  subShare: 43.5, subYoy: 8.5  },
+            { name: "이수본점",    team: "이현우", league: "S/A", isD5: false, cpTarget: 980,  cpDaily: 27,  cpMonthly: 672,  cpRate: 68.6, cpYoy: -17.8, slTarget: 1000, slMonthly: 704,  slRate: 70.4, slYoy: -15.6, slRemain: 296, cancelAmt: 138, cancelRate: 20.5, subAmt: 290,  subShare: 43.2, subYoy: 7.4  },
+            { name: "문래점",      team: "이현우", league: "B/C", isD5: false, cpTarget: 680,  cpDaily: 18,  cpMonthly: 442,  cpRate: 65.0, cpYoy: -20.2, slTarget: 690,  slMonthly: 462,  slRate: 67.0, slYoy: -18.5, slRemain: 228, cancelAmt: 95,  cancelRate: 21.5, subAmt: 186,  subShare: 42.1, subYoy: 5.9  }
+          ]
         },
-        {
-          id: 'N3',
-          tab: 'IMPORTANT',
-          title: '금주 특이사항 및 주말 활성화 요약',
-          sub: '행사·혜택·지점 준비사항',
-          content: [
-            '1. 주말 집중 컨테스트 운영 기준 및 지점별 목표 달성 현황 점검',
-            '2. 우수 실행 지점 사례는 [금주 우수사례] 메뉴를 통해 전 지점 수평 전개'
+
+        "2026-12-01": {
+          date: "2026-12-01",
+          title: "2026-12-01 (일마감 샘플)",
+          shortLabel: "12/01 일마감",
+          status: "12월 일마감 집계중",
+          isClosed: false,
+          headline: "12월 1일 첫날 총판 812KK(이동목표 104.8%) · 전년비 +6.2% 기분 좋은 출발",
+          comment: "연말 웨딩·이사 프로모션 사전 예약분 청약 전환으로 첫날 강남담당 총판 이동목표 104.8%를 기록했습니다. D5 제외 기준도 101.4%(YoY +3.8%)로 순항 중이며 소하·문래점은 초기 유입 점검이 필요합니다.",
+          summary: {
+            all: {
+              cpTarget: 24100, cpDaily: 812, cpMonthly: 812, cpRate: 104.8, cpYoy: 6.2, bsCpYoy: 1.4,
+              slTarget: 24500, slMonthly: 765, slRate: 97.2, slYoy: 4.1, bsSlYoy: 0.8, slRemain: 23735,
+              cancelDaily: 98, cancelMonthly: 98, cancelRate: 12.1,
+              subMonthly: 368, subShare: 45.3, subYoy: 24.5, partnerCases: 19
+            },
+            exD5: {
+              cpTarget: 18500, cpDaily: 604, cpMonthly: 604, cpRate: 101.4, cpYoy: 3.8, bsCpYoy: 1.4,
+              slTarget: 18800, slMonthly: 572, slRate: 94.5, slYoy: 2.2, bsSlYoy: 0.8, slRemain: 18228,
+              cancelDaily: 76, cancelMonthly: 76, cancelRate: 12.6,
+              subMonthly: 278, subShare: 46.0, subYoy: 21.2, partnerCases: 14
+            }
+          },
+          divisions: [
+            { key: "BS",   name: "BS 전사",  cpTarget: 162000, cpMonthly: 5120, cpRate: 98.0,  cpYoy: 1.4,  slTarget: 165000, slMonthly: 4890, slRate: 91.8, slYoy: 0.8,  slRemain: 160110, cancelRate: 13.4 },
+            { key: "GN",   name: "강남담당", cpTarget: 24100,  cpMonthly: 812,  cpRate: 104.8, cpYoy: 6.2,  slTarget: 24500,  slMonthly: 765,  slRate: 97.2, slYoy: 4.1,  slRemain: 23735,  cancelRate: 12.1 },
+            { key: "EXD5", name: "D5 제외",  cpTarget: 18500,  cpMonthly: 604,  cpRate: 101.4, cpYoy: 3.8,  slTarget: 18800,  slMonthly: 572,  slRate: 94.5, slYoy: 2.2,  slRemain: 18228,  cancelRate: 12.6 },
+            { key: "GW",   name: "경원담당", cpTarget: 22900,  cpMonthly: 685,  cpRate: 92.8,  cpYoy: -3.2, slTarget: 23400,  slMonthly: 650,  slRate: 86.1, slYoy: -2.5, slRemain: 22750,  cancelRate: 14.2 },
+            { key: "GI",   name: "경인담당", cpTarget: 23400,  cpMonthly: 752,  cpRate: 99.6,  cpYoy: 2.1,  slTarget: 23800,  slMonthly: 718,  slRate: 93.5, slYoy: 1.5,  slRemain: 23082,  cancelRate: 12.8 },
+            { key: "JB",   name: "중부담당", cpTarget: 23100,  cpMonthly: 738,  cpRate: 99.0,  cpYoy: 1.8,  slTarget: 23500,  slMonthly: 702,  slRate: 92.6, slYoy: 1.1,  slRemain: 22798,  cancelRate: 13.1 },
+            { key: "SB",   name: "서부담당", cpTarget: 23600,  cpMonthly: 768,  cpRate: 100.9, cpYoy: 3.1,  slTarget: 24000,  slMonthly: 730,  slRate: 94.3, slYoy: 2.0,  slRemain: 23270,  cancelRate: 12.9 },
+            { key: "GB",   name: "경북담당", cpTarget: 21200,  cpMonthly: 670,  cpRate: 98.0,  cpYoy: -1.4, slTarget: 21600,  slMonthly: 642,  slRate: 92.1, slYoy: -1.8, slRemain: 20958,  cancelRate: 13.8 },
+            { key: "GNM",  name: "경남담당", cpTarget: 23700,  cpMonthly: 695,  cpRate: 90.9,  cpYoy: -4.1, slTarget: 24200,  slMonthly: 683,  slRate: 87.5, slYoy: -2.9, slRemain: 23517,  cancelRate: 14.5 }
           ],
-          confirmedStores: ['S14', 'S07']
-        }
-      ],
-      perfCampaigns: [
-        {
-          id: 'PERF-TM',
-          title: '만기도래 고객 TM',
-          label1: 'TM 완료 고객',
-          label2: '방문 예약 고객',
-          guideTitle: 'TM 안내자료 보기',
-          guideBody: [
-            '• 대상: 구독/케어십 만기도래 고객 대상 감사 해피콜 및 신규 혜택 안내',
-            '• 핵심 멘트: 기존 사용 제품 무상 점검 안내 및 방문 예약 시 혜택 설명',
-            '• 주의사항: 이번 주 누적 완료 인원과 실제 매장 방문 예약 인원을 구분해 입력해 주세요.'
+          teams: [
+            { name: "문석호", role: "1실행팀", cpTarget: 4980, cpMonthly: 174, cpRate: 108.3, cpYoy: 8.4,  slTarget: 5060, slMonthly: 165, slRate: 101.1, slYoy: 6.2,  slRemain: 4895, cancelRate: 11.5, subShare: 45.8 },
+            { name: "임찬울", role: "2실행팀", cpTarget: 4540, cpMonthly: 142, cpRate: 97.0,  cpYoy: 1.2,  slTarget: 4610, slMonthly: 134, slRate: 90.1,  slYoy: -0.5, slRemain: 4476, cancelRate: 13.4, subShare: 46.2 },
+            { name: "김관수", role: "3실행팀", cpTarget: 4760, cpMonthly: 158, cpRate: 102.9, cpYoy: 4.9,  slTarget: 4830, slMonthly: 150, slRate: 96.3,  slYoy: 3.1,  slRemain: 4680, cancelRate: 12.0, subShare: 46.1 },
+            { name: "이현우", role: "4실행팀", cpTarget: 4220, cpMonthly: 130, cpRate: 95.5,  cpYoy: -1.8, slTarget: 4300, slMonthly: 123, slRate: 88.7,  slYoy: -2.4, slRemain: 4177, cancelRate: 13.8, subShare: 45.4 }
           ],
-          records: {
-            'S14': { v1: 42, v2: 11, updatedAt: '11/01' },
-            'S01': { v1: 55, v2: 16, updatedAt: '11/01' },
-            'S02': { v1: 48, v2: 14, updatedAt: '11/01' },
-            'S07': { v1: 61, v2: 19, updatedAt: '11/01' },
-            'S15': { v1: 39, v2: 9, updatedAt: '11/01' },
-            'S21': { v1: 44, v2: 12, updatedAt: '11/01' }
-          }
-        }
-      ],
-      photoTasks: [
-        {
-          id: 'PHOTO-POP',
-          title: '주말 행사 POP 조성',
-          zoomLabel: 'POP 확대 사진',
-          standardNote: '매장 전체 사진(고객 동선 및 진열 조화 확인)과 POP 확대 사진(진열물 가림 여부 및 공지 문구 일치 확인)을 구분하여 등록해 주세요.',
-          submissions: {}
-        },
-        {
-          id: 'PHOTO-CABLE',
-          title: '제품 선정리 및 진열 환경 표준화',
-          zoomLabel: '선정리 확대 사진',
-          standardNote: '[키친→리빙→MS→ES] 냉장고·세탁기 바닥 전원선 쫄대 마감, 후면 선정리함 수납, TV 장식장 홀캡 매립 및 흰색 철제 스탠드 통일 여부를 촬영해 등록해 주세요.',
-          submissions: {}
-        }
-      ],
-      bestCases: [
-        {
-          id: 'BEST-CARE',
-          category: '상담 사례',
-          title: '구독 Care 지불가치 설명',
-          heroImg: getBestPracticeHeroSvg(),
-          sec1Title: '상담 상황',
-          sec1Body: '“직접 관리하면 되는데, 왜 구독료를 내야 하죠?”',
-          sec2Title: '설명 방법',
-          sec2Body: '필터 교체·방문 세척 항목과 주기를 보여주고, 직접 관리하기 어려운 부분을 설명.',
-          attachmentName: 'Care 지불가치 상담자료.pdf',
-          attachmentContent: [
-            '1. [고객 공감] 자가 관리의 번거로움과 분해 세척의 한계점 먼저 짚어드리기',
-            '2. [시각 자료 활용] LG 구독 Care 6대 핵심 케어(필터 교체·방문 세척·무상 A/S·성능 점검·소모품 교체) 시트지를 짚어가며 주기별 혜택 설명',
-            '3. [가치 환산] 소모품 개별 구매 비용 + 무상 A/S 연장 가치를 합산하여 체감 혜택 명확히 전달'
+          leaguesAll: [
+            { code: "U/G", desc: "초대형 플래그십 · 본점", cnt: 5, cpTarget: 11200, cpMonthly: 408, cpRate: 112.9, cpYoy: 10.4, slTarget: 11400, slMonthly: 386, slRate: 105.0, slYoy: 8.2,  slRemain: 11014, cancelRate: 11.0 },
+            { code: "P",   desc: "주력 거점 본점 리그",    cnt: 7, cpTarget: 6850,  cpMonthly: 228, cpRate: 103.2, cpYoy: 4.5,  slTarget: 6950,  slMonthly: 215, slRate: 95.9,  slYoy: 2.8,  slRemain: 6735,  cancelRate: 12.3 },
+            { code: "S/A", desc: "중형 상권 거점 리그",    cnt: 6, cpTarget: 4180,  cpMonthly: 128, cpRate: 94.9,  cpYoy: -2.1, slTarget: 4240,  slMonthly: 120, slRate: 87.7,  slYoy: -3.2, slRemain: 4120,  cancelRate: 14.1 },
+            { code: "B/C", desc: "입점 · 소형 상권 리그",  cnt: 5, cpTarget: 1870,  cpMonthly: 48,  cpRate: 79.6,  cpYoy: -9.8, slTarget: 1910,  slMonthly: 44,  slRate: 71.4,  slYoy: -10.5,slRemain: 1866,  cancelRate: 16.7 }
+          ],
+          leaguesExD5: [
+            { code: "U/G", desc: "본점 리그 (D5 제외)",    cnt: 4, cpTarget: 5600,  cpMonthly: 200, cpRate: 110.7, cpYoy: 8.6,  slTarget: 5700,  slMonthly: 193, slRate: 105.0, slYoy: 6.8,  slRemain: 5507,  cancelRate: 11.5 },
+            { code: "P",   desc: "주력 거점 본점 리그",    cnt: 7, cpTarget: 6850,  cpMonthly: 228, cpRate: 103.2, cpYoy: 4.5,  slTarget: 6950,  slMonthly: 215, slRate: 95.9,  slYoy: 2.8,  slRemain: 6735,  cancelRate: 12.3 },
+            { code: "S/A", desc: "중형 상권 거점 리그",    cnt: 6, cpTarget: 4180,  cpMonthly: 128, cpRate: 94.9,  cpYoy: -2.1, slTarget: 4240,  slMonthly: 120, slRate: 87.7,  slYoy: -3.2, slRemain: 4120,  cancelRate: 14.1 },
+            { code: "B/C", desc: "입점 · 소형 상권 리그",  cnt: 5, cpTarget: 1870,  cpMonthly: 48,  cpRate: 79.6,  cpYoy: -9.8, slTarget: 1910,  slMonthly: 44,  slRate: 71.4,  slYoy: -10.5,slRemain: 1866,  cancelRate: 16.7 }
+          ],
+          branches: [
+            { name: "강남본점 D5", team: "직할",   league: "U/G", isD5: true,  cpTarget: 5600, cpDaily: 208, cpMonthly: 208, cpRate: 115.1, cpYoy: 12.4, slTarget: 5700, slMonthly: 193, slRate: 105.0, slYoy: 9.8,  slRemain: 5507, cancelAmt: 22, cancelRate: 10.6, subAmt: 90, subShare: 43.3, subYoy: 28.0 },
+            { name: "서초본점",    team: "문석호", league: "U/G", isD5: false, cpTarget: 2080, cpDaily: 78,  cpMonthly: 78,  cpRate: 116.2, cpYoy: 11.2, slTarget: 2120, slMonthly: 74,  slRate: 108.2, slYoy: 8.8,  slRemain: 2046, cancelAmt: 8,  cancelRate: 10.3, subAmt: 36, subShare: 46.2, subYoy: 24.1 },
+            { name: "대치본점",    team: "문석호", league: "U/G", isD5: false, cpTarget: 1840, cpDaily: 64,  cpMonthly: 64,  cpRate: 107.8, cpYoy: 7.4,  slTarget: 1870, slMonthly: 61,  slRate: 101.1, slYoy: 5.5,  slRemain: 1809, cancelAmt: 7,  cancelRate: 10.9, subAmt: 29, subShare: 45.3, subYoy: 21.0 },
+            { name: "양천본점",    team: "김관수", league: "U/G", isD5: false, cpTarget: 1680, cpDaily: 58,  cpMonthly: 58,  cpRate: 107.0, cpYoy: 6.8,  slTarget: 1710, slMonthly: 58,  slRate: 105.1, slYoy: 5.9,  slRemain: 1652, cancelAmt: 8,  cancelRate: 13.8, subAmt: 27, subShare: 46.6, subYoy: 22.5 },
+            { name: "송파본점",    team: "임찬울", league: "P",   isD5: false, cpTarget: 1520, cpDaily: 52,  cpMonthly: 52,  cpRate: 106.1, cpYoy: 5.2,  slTarget: 1550, slMonthly: 49,  slRate: 98.0,  slYoy: 3.4,  slRemain: 1501, cancelAmt: 6,  cancelRate: 11.5, subAmt: 24, subShare: 46.2, subYoy: 19.8 },
+            { name: "강동본점",    team: "임찬울", league: "P",   isD5: false, cpTarget: 1360, cpDaily: 44,  cpMonthly: 44,  cpRate: 100.3, cpYoy: 2.1,  slTarget: 1380, slMonthly: 41,  slRate: 92.1,  slYoy: 0.4,  slRemain: 1339, cancelAmt: 6,  cancelRate: 13.6, subAmt: 20, subShare: 45.5, subYoy: 18.2 },
+            { name: "목동본점",    team: "김관수", league: "P",   isD5: false, cpTarget: 1320, cpDaily: 41,  cpMonthly: 41,  cpRate: 96.3,  cpYoy: -1.5, slTarget: 1340, slMonthly: 39,  slRate: 90.2,  slYoy: -2.1, slRemain: 1301, cancelAmt: 5,  cancelRate: 12.2, subAmt: 19, subShare: 46.3, subYoy: 17.5 },
+            { name: "관악본점",    team: "이현우", league: "P",   isD5: false, cpTarget: 1260, cpDaily: 42,  cpMonthly: 42,  cpRate: 103.3, cpYoy: 3.9,  slTarget: 1280, slMonthly: 40,  slRate: 96.9,  slYoy: 2.4,  slRemain: 1240, cancelAmt: 5,  cancelRate: 11.9, subAmt: 19, subShare: 45.2, subYoy: 20.1 },
+            { name: "미사본점",    team: "임찬울", league: "S/A", isD5: false, cpTarget: 1180, cpDaily: 31,  cpMonthly: 31,  cpRate: 81.4,  cpYoy: -8.4, slTarget: 1200, slMonthly: 29,  slRate: 74.9,  slYoy: -9.6, slRemain: 1171, cancelAmt: 5,  cancelRate: 16.1, subAmt: 14, subShare: 45.2, subYoy: 14.2 },
+            { name: "소하본점",    team: "김관수", league: "S/A", isD5: false, cpTarget: 1120, cpDaily: 24,  cpMonthly: 24,  cpRate: 66.4,  cpYoy: -16.2,slTarget: 1140, slMonthly: 23,  slRate: 62.5,  slYoy: -15.8,slRemain: 1117, cancelAmt: 5,  cancelRate: 20.8, subAmt: 11, subShare: 45.8, subYoy: 9.4  },
+            { name: "이수본점",    team: "이현우", league: "S/A", isD5: false, cpTarget: 1040, cpDaily: 28,  cpMonthly: 28,  cpRate: 83.5,  cpYoy: -6.5, slTarget: 1060, slMonthly: 26,  slRate: 76.0,  slYoy: -7.8, slRemain: 1034, cancelAmt: 4,  cancelRate: 14.3, subAmt: 13, subShare: 46.4, subYoy: 15.0 },
+            { name: "문래점",      team: "이현우", league: "B/C", isD5: false, cpTarget: 720,  cpDaily: 15,  cpMonthly: 15,  cpRate: 64.6,  cpYoy: -17.5,slTarget: 740,  slMonthly: 14,  slRate: 58.6,  slYoy: -18.2,slRemain: 726,  cancelAmt: 4,  cancelRate: 26.7, subAmt: 7,  subShare: 46.7, subYoy: 6.2  }
           ]
         }
-      ]
-    };
-
-    STORES.forEach((st, idx) => {
-      if (st.id === 'S14') {
-        data.photoTasks[0].submissions[st.id] = {
-          status: 'REVISION_REQ',
-          widePhoto: getStoreWideDefaultSvg(st.name),
-          zoomPhoto: getPopZoomDefaultSvg(),
-          afterPhoto: null,
-          opinion: '행사 POP가 진열물에 가려져 있습니다.\n고객이 읽을 수 있는 위치로 옮겨 주세요.',
-          updatedAt: '11/01 14:20'
-        };
-      } else if (idx % 3 === 0) {
-        data.photoTasks[0].submissions[st.id] = {
-          status: 'APPROVED',
-          widePhoto: getStoreWideDefaultSvg(st.name),
-          zoomPhoto: getPopZoomDefaultSvg(),
-          afterPhoto: null,
-          opinion: '매장 전체 진열 위치 및 POP 시인성이 기준에 맞게 잘 조성되었습니다.',
-          updatedAt: '11/01 11:10'
-        };
-      } else if (idx % 3 === 1) {
-        data.photoTasks[0].submissions[st.id] = {
-          status: 'PENDING',
-          widePhoto: getStoreWideDefaultSvg(st.name),
-          zoomPhoto: getPopZoomDefaultSvg(),
-          afterPhoto: null,
-          opinion: '지점 사진이 등록되었습니다. 실행팀 확인 중입니다.',
-          updatedAt: '11/01 15:05'
-        };
-      } else {
-        data.photoTasks[0].submissions[st.id] = {
-          status: 'REVISION_REQ',
-          widePhoto: getStoreWideDefaultSvg(st.name),
-          zoomPhoto: getPopZoomDefaultSvg(),
-          afterPhoto: null,
-          opinion: '행사 POP가 진열물에 가려져 있습니다.\n고객이 읽을 수 있는 위치로 옮겨 주세요.',
-          updatedAt: '11/01 13:40'
-        };
-      }
-
-      data.photoTasks[1].submissions[st.id] = {
-        status: st.name === '서초본점' || idx < 12 ? 'APPROVED' : 'PENDING',
-        widePhoto: getStoreWideDefaultSvg(st.name),
-        zoomPhoto: getPopZoomDefaultSvg(),
-        afterPhoto: null,
-        opinion: st.name === '서초본점' ? '전 코너 쫄대 및 선정리함 마감 우수사례 지점입니다.' : '선정리 마감 상태 확인 중입니다.',
-        updatedAt: '11/01 12:00'
       };
-    });
 
-    return data;
-  }
+      /* 대시보드 상태 */
+      const state = {
+        tab: "overview",
+        date: "2026-11-30",
+        scope: "all",       // 'all' | 'exD5'
+        chartMode: "yoy",   // 'yoy' | 'rate'
+        branchTab: "yoy",   // 'yoy' | 'cp' | 'sl' | 'cs'
+        zoom: 1,
+        photos: {}          // 기준일별 첨부된 장표 사진 DataURL 보관
+      };
 
-  let APP_DATA = createInitialData();
-  let SUBMISSIONS_MAP = {};
-
-  let sessionRole = null;
-  let sessionStoreId = 'S14';
-  let currentMainMode = 'STORE_TAB';
-  let currentStoreScreen = 'HOME';
-  let currentAdminSubTab = 'ADMIN_PHOTO';
-  let currentNewsTab = 'NOTICE';
-
-  let selectedPerfId = 'PERF-TM';
-  let selectedPhotoTaskId = 'PHOTO-POP';
-  let selectedBestId = 'BEST-CARE';
-  let adminRegionFilter = 'ALL';
-  let adminPhotoStatusFilter = 'ALL';
-  let activeNoticeId = null;
-
-  let db = null;
-  let isDbConnected = false;
-
-  /********************************************************************
-   * 2. 첫 화면: 지점장(6자리) vs 관리자·실행팀(4자리) 모드 전환 & 인증
-   ********************************************************************/
-  let loginEntryMode = 'STORE';
-  let loginBuffer = "";
-
-  function setLoginEntryMode(mode) {
-    loginEntryMode = mode;
-    loginBuffer = "";
-    document.getElementById('loginErrorMsg').textContent = "";
-    document.getElementById('duplicateBirthSelectBox').classList.add('hidden');
-
-    const tabStore = document.getElementById('loginTabBtn-STORE');
-    const tabAdmin = document.getElementById('loginTabBtn-ADMIN');
-    const badge = document.getElementById('loginModeBadge');
-    const guide = document.getElementById('loginGuideText');
-    const bottomBtn = document.getElementById('loginBottomSwitchBtn');
-
-    if (mode === 'STORE') {
-      tabStore.className = 'py-2.5 rounded-xl text-xs font-extrabold lg-red-bg text-white shadow-sm transition';
-      tabAdmin.className = 'py-2.5 rounded-xl text-xs font-extrabold text-neutral-600 hover:text-neutral-900 transition';
-      badge.className = 'inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 lg-red-text mb-1';
-      badge.textContent = '지점장 본인 인증';
-      guide.textContent = '지점장님 생년월일 6자리(YYMMDD)를 입력해 주세요.';
-      bottomBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-neutral-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm active:bg-neutral-800 transition';
-      bottomBtn.innerHTML = '<span>👑 관리자 · 실행팀 전용 접속하기 (PIN 입력)</span><span>→</span>';
-    } else {
-      tabAdmin.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-neutral-900 text-white shadow-sm transition';
-      tabStore.className = 'py-2.5 rounded-xl text-xs font-extrabold text-neutral-600 hover:text-neutral-900 transition';
-      badge.className = 'inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-neutral-900 text-amber-300 mb-1';
-      badge.textContent = '관리자 · 실행팀 보안 인증';
-      guide.textContent = '관리자 또는 실행팀 비밀번호(4자리)를 입력해 주세요.';
-      bottomBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-rose-50 lg-red-text border lg-red-border text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
-      bottomBtn.innerHTML = '<span>🏢 지점장 생년월일(6자리) 접속으로 돌아가기</span><span>→</span>';
-    }
-
-    updateLoginDots();
-  }
-
-  function toggleLoginEntryMode() {
-    setLoginEntryMode(loginEntryMode === 'STORE' ? 'ADMIN' : 'STORE');
-  }
-
-  function pressLoginKey(n) {
-    const maxLen = loginEntryMode === 'ADMIN' ? 4 : 6;
-    if (loginBuffer.length >= maxLen) return;
-    loginBuffer += n;
-    document.getElementById('loginErrorMsg').textContent = "";
-    document.getElementById('duplicateBirthSelectBox').classList.add('hidden');
-    updateLoginDots();
-
-    if (loginBuffer.length === 4) {
-      if (loginBuffer === ADMIN_PIN) {
-        completeLogin('ADMIN', 'S14');
-        return;
+      /* 포맷 헬퍼: 음수는 '△' + 레드(#a50034), 양수는 '+' + 그린(#147768) 배지 */
+      function fmt(n, d = 0) {
+        if (n === null || n === undefined || isNaN(n)) return "—";
+        return Number(n).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
       }
-      if (loginBuffer === EXEC_PIN) {
-        completeLogin('EXEC', 'S07');
-        return;
+      function badgeYoY(n, suffix = "%", d = 1) {
+        if (n === null || n === undefined || isNaN(n)) return '<span class="d5-badge neutral">—</span>';
+        const v = Number(n);
+        if (v < 0) return '<span class="d5-badge red tabular-nums">△' + Math.abs(v).toFixed(d) + suffix + '</span>';
+        if (v > 0) return '<span class="d5-badge green tabular-nums">+' + v.toFixed(d) + suffix + '</span>';
+        return '<span class="d5-badge neutral tabular-nums">0.0' + suffix + '</span>';
       }
-      if (loginEntryMode === 'ADMIN') {
-        setTimeout(() => {
-          document.getElementById('loginErrorMsg').textContent = "관리자 또는 실행팀 비밀번호가 일치하지 않습니다.";
-          loginBuffer = "";
-          updateLoginDots();
-        }, 120);
-        return;
+      function textYoY(n, suffix = "%", d = 1) {
+        if (n === null || n === undefined || isNaN(n)) return "—";
+        const v = Number(n);
+        if (v < 0) return '<span class="text-[#a50034] font-extrabold tabular-nums">△' + Math.abs(v).toFixed(d) + suffix + '</span>';
+        if (v > 0) return '<span class="text-[#147768] font-extrabold tabular-nums">+' + v.toFixed(d) + suffix + '</span>';
+        return '<span class="text-slate-500 font-bold tabular-nums">0.0' + suffix + '</span>';
       }
-    }
-
-    if (loginBuffer.length === 6) {
-      setTimeout(() => verifyBirthLogin(loginBuffer), 100);
-    }
-  }
-
-  function backLoginKey() {
-    loginBuffer = loginBuffer.slice(0, -1);
-    updateLoginDots();
-  }
-
-  function clearLoginKey() {
-    loginBuffer = "";
-    document.getElementById('duplicateBirthSelectBox').classList.add('hidden');
-    updateLoginDots();
-  }
-
-  function updateLoginDots() {
-    const maxLen = loginEntryMode === 'ADMIN' ? 4 : 6;
-    const container = document.getElementById('loginPinDots');
-    let html = '';
-    for (let i = 0; i < maxLen; i++) {
-      const filled = i < loginBuffer.length;
-      const activeColor = loginEntryMode === 'ADMIN' ? 'bg-neutral-900 border-neutral-900' : 'lg-red-bg lg-red-border';
-      html += `<div class="w-4 h-4 rounded-full border-2 transition ${filled ? activeColor + ' scale-110' : 'border-neutral-300'}"></div>`;
-    }
-    container.innerHTML = html;
-  }
-
-  function verifyBirthLogin(birth6) {
-    const matched = STORES.filter(s => s.birth === birth6);
-    if (matched.length === 1) {
-      completeLogin('STORE', matched[0].id);
-    } else if (matched.length > 1) {
-      const box = document.getElementById('duplicateBirthSelectBox');
-      const btnWrap = document.getElementById('duplicateStoreButtons');
-      box.classList.remove('hidden');
-      btnWrap.innerHTML = matched.map(st => `
-        <button onclick="completeLogin('STORE', '${st.id}')" class="bg-white border-2 lg-red-border lg-red-text font-extrabold py-2.5 px-2 rounded-xl text-xs shadow-sm">
-          ${st.name}<br/><span class="text-[11px] font-semibold text-neutral-600">${st.manager} 지점장</span>
-        </button>
-      `).join('');
-    } else {
-      document.getElementById('loginErrorMsg').textContent = "등록된 지점장 생년월일(6자리)이 아닙니다.";
-      loginBuffer = "";
-      updateLoginDots();
-    }
-  }
-
-  function completeLogin(role, storeId) {
-    sessionRole = role;
-    sessionStoreId = storeId;
-    localStorage.setItem('GANGNAM_SESSION_V4', JSON.stringify({ role, storeId }));
-    document.getElementById('loginScreen').classList.add('hidden');
-
-    if (role === 'ADMIN' || role === 'EXEC') {
-      switchMainMode('ADMIN_TAB');
-    } else {
-      switchMainMode('STORE_TAB');
-    }
-  }
-
-  function logoutSession() {
-    localStorage.removeItem('GANGNAM_SESSION_V4');
-    setLoginEntryMode('STORE');
-    document.getElementById('loginScreen').classList.remove('hidden');
-  }
-
-  /********************************************************************
-   * 3. 상단 [지점장 탭] vs [관리자 탭] 전환 제어
-   ********************************************************************/
-  function switchMainMode(targetTab) {
-    if (targetTab === 'ADMIN_TAB' && sessionRole === 'STORE') {
-      setLoginEntryMode('ADMIN');
-      document.getElementById('loginScreen').classList.remove('hidden');
-      return;
-    }
-
-    currentMainMode = targetTab;
-    const btnStore = document.getElementById('mainTab-STORE');
-    const btnAdmin = document.getElementById('mainTab-ADMIN');
-    const containerStore = document.getElementById('modeContainer-STORE');
-    const containerAdmin = document.getElementById('modeContainer-ADMIN');
-
-    if (targetTab === 'STORE_TAB') {
-      btnStore.className = 'px-2.5 py-1 rounded-md lg-red-bg text-white transition';
-      btnAdmin.className = 'px-2.5 py-1 rounded-md text-neutral-400 transition';
-      containerStore.classList.remove('hidden');
-      containerAdmin.classList.add('hidden');
-    } else {
-      btnAdmin.className = 'px-2.5 py-1 rounded-md lg-red-bg text-white transition';
-      btnStore.className = 'px-2.5 py-1 rounded-md text-neutral-400 transition';
-      containerAdmin.classList.remove('hidden');
-      containerStore.classList.add('hidden');
-    }
-
-    renderAll();
-  }
-
-  /********************************************************************
-   * 4. 파이어베이스 실시간 동기화
-   ********************************************************************/
-  function initApp() {
-    setLoginEntryMode('STORE');
-
-    const savedData = localStorage.getItem('GANGNAM_DATA_V4');
-    if (savedData) {
-      try { APP_DATA = JSON.parse(savedData); } catch (e) { APP_DATA = createInitialData(); }
-    }
-
-    const savedSession = localStorage.getItem('GANGNAM_SESSION_V4');
-    if (savedSession) {
-      try {
-        const parsed = JSON.parse(savedSession);
-        sessionRole = parsed.role;
-        sessionStoreId = parsed.storeId || 'S14';
-        document.getElementById('loginScreen').classList.add('hidden');
-        currentMainMode = (sessionRole === 'ADMIN' || sessionRole === 'EXEC') ? 'ADMIN_TAB' : 'STORE_TAB';
-      } catch (e) {}
-    }
-
-    switchMainMode(currentMainMode);
-
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(FIREBASE_CONFIG);
+      function plainYoY(n, suffix = "%", d = 1) {
+        const v = Number(n);
+        return v < 0 ? "△" + Math.abs(v).toFixed(d) + suffix : v > 0 ? "+" + v.toFixed(d) + suffix : "0.0" + suffix;
       }
-      db = firebase.firestore();
+      function toast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+      function curSnap() {
+        return SNAPSHOTS[state.date];
+      }
 
-      db.collection('gangnam_board').doc('ui_v4_master').onSnapshot(doc => {
-        isDbConnected = true;
-        if (doc.exists && doc.data().payload) {
-          APP_DATA = JSON.parse(doc.data().payload);
-          localStorage.setItem('GANGNAM_DATA_V4', JSON.stringify(APP_DATA));
-          renderAll();
+      /* 모바일 드로어 & 좌측 메뉴 전환 */
+      function setDrawer(open) {
+        document.getElementById("sidebar").classList.toggle("-translate-x-full", !open);
+        document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
+      }
+      document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawer(true));
+      document.getElementById("drawerBackdrop").addEventListener("click", () => setDrawer(false));
+
+      function switchTab(tab) {
+        state.tab = tab;
+        document.querySelectorAll(".tab-pane").forEach((el) => el.classList.add("hidden"));
+        document.getElementById("pane-" + tab).classList.remove("hidden");
+
+        const titleMap = {
+          overview: "담당 종합 현황",
+          benchmark: "전사 · 타 담당 비교",
+          teams: "실행팀 · 리그 현황",
+          branches: "지점별 상세 & Red 시그널"
+        };
+        document.getElementById("headerViewTitle").textContent = titleMap[tab];
+
+        document.querySelectorAll(".nav-item").forEach((btn) => {
+          const on = btn.getAttribute("data-nav") === tab;
+          btn.className = on
+            ? "nav-item nav-trigger flex items-center gap-3 px-3.5 py-3 rounded-xl text-[14px] font-bold bg-[#faedf2] text-[#a50034] text-left"
+            : "nav-item nav-trigger flex items-center gap-3 px-3.5 py-3 rounded-xl text-[14px] font-medium text-slate-600 hover:bg-slate-50 text-left";
+        });
+        document.querySelectorAll(".m-nav-item").forEach((btn) => {
+          const on = btn.getAttribute("data-nav") === tab;
+          btn.className = on
+            ? "m-nav-item nav-trigger px-3 py-1.5 rounded-lg text-[12.5px] font-bold bg-[#faedf2] text-[#a50034] shrink-0"
+            : "m-nav-item nav-trigger px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-600 shrink-0";
+        });
+
+        setDrawer(false);
+        renderAll();
+      }
+      document.querySelectorAll(".nav-trigger").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.getAttribute("data-nav")));
+      });
+
+      /* 상단 기준일 & [강남담당 전체 ↔ D5 제외] 스위치 이벤트 */
+      document.getElementById("dateSelect").addEventListener("change", function () {
+        state.date = this.value;
+        renderAll();
+      });
+      document.getElementById("scopeAllBtn").addEventListener("click", () => {
+        state.scope = "all";
+        document.getElementById("scopeAllBtn").classList.add("active");
+        document.getElementById("scopeExBtn").classList.remove("active");
+        renderAll();
+      });
+      document.getElementById("scopeExBtn").addEventListener("click", () => {
+        state.scope = "exD5";
+        document.getElementById("scopeExBtn").classList.add("active");
+        document.getElementById("scopeAllBtn").classList.remove("active");
+        renderAll();
+      });
+
+      /* 전체 화면 연동 렌더링 */
+      function renderAll() {
+        const snap = curSnap();
+        const s = snap.summary[state.scope];
+        const scopeTxt = state.scope === "all" ? "강남담당 전체 기준" : "D5 제외 지점군 기준";
+
+        const sb = document.getElementById("statusBadge");
+        sb.textContent = snap.status;
+        sb.className = snap.isClosed ? "d5-badge green" : "d5-badge amber";
+
+        const scb = document.getElementById("scopeStateBadge");
+        scb.textContent = scopeTxt;
+        scb.className = state.scope === "all" ? "d5-badge red" : "d5-badge green";
+        document.getElementById("leagueScopeLabel").textContent = scopeTxt;
+
+        document.getElementById("briefDateTag").textContent = "· " + snap.title + " (" + scopeTxt + ")";
+        document.getElementById("briefHeadline").textContent = snap.headline;
+        document.getElementById("briefComment").textContent = snap.comment;
+        document.getElementById("footerDateInfo").textContent = "조회 기준: " + snap.title + " · " + scopeTxt;
+
+        const brs = state.scope === "exD5" ? snap.branches.filter((b) => !b.isD5) : snap.branches;
+        const redCnt = brs.filter((b) => b.cpRate < 70 || b.cpYoy <= -15 || b.cancelRate >= 20).length;
+        document.getElementById("navAlertBadge").textContent = redCnt;
+
+        renderOverview(snap, s);
+        renderBenchmark(snap);
+        renderTeamsAndLeagues(snap);
+        renderBranches(snap);
+      }
+
+      /* 1. 담당 종합 현황 (마스터 카드 6종 + <details> 9~11월 추이 + 인라인 SVG 차트) */
+      function renderOverview(snap, s) {
+        const historySeries = [
+          { label: snap.date + (snap.isClosed ? " (마감)" : " (집계중)"), data: snap.summary[state.scope] },
+          ...(state.date === "2026-12-01" ? [{ label: "2026-11 (마감)", data: SNAPSHOTS["2026-11-30"].summary[state.scope] }] : []),
+          { label: PAST_MONTHS[1].ym, data: PAST_MONTHS[1][state.scope] },
+          { label: PAST_MONTHS[0].ym, data: PAST_MONTHS[0][state.scope] }
+        ];
+
+        const cpVsBs = s.cpYoy - s.bsCpYoy;
+        const slVsBs = s.slYoy - s.bsSlYoy;
+
+        const cards = [
+          {
+            title: "총판 실적 · 이동목표비",
+            topBadge: '<span class="d5-badge ' + (s.cpRate >= 80 ? "green" : "red") + '">이동목표 ' + s.cpRate.toFixed(1) + '%</span>',
+            sub: "월목표 " + fmt(s.cpTarget) + "KK 대비 누적",
+            main: fmt(s.cpMonthly) + '<small class="text-[14px] font-semibold text-slate-500 ml-1">KK</small>',
+            footL: "당일 총판 실적", footR: fmt(s.cpDaily) + "KK",
+            histFn: (d) => fmt(d.cpMonthly) + "KK (" + d.cpRate.toFixed(1) + "%)"
+          },
+          {
+            title: "총판 전년비 (YoY%)",
+            topBadge: badgeYoY(cpVsBs, "%p 전사대비"),
+            sub: "전년 동월/동기 대비 총판 증감률",
+            main: textYoY(s.cpYoy),
+            footL: "BS 전사 총판 YoY", footR: plainYoY(s.bsCpYoy),
+            histFn: (d) => plainYoY(d.cpYoy)
+          },
+          {
+            title: "매출 실적 · 잔여목표",
+            topBadge: '<span class="d5-badge ' + (s.slRate >= 80 ? "green" : "amber") + '">이동목표 ' + s.slRate.toFixed(1) + '%</span>',
+            sub: "월목표 " + fmt(s.slTarget) + "KK 대비 누적",
+            main: fmt(s.slMonthly) + '<small class="text-[14px] font-semibold text-slate-500 ml-1">KK</small>',
+            footL: "당월 잔여목표", footR: fmt(s.slRemain) + "KK",
+            histFn: (d) => fmt(d.slMonthly) + "KK (잔여 " + fmt(d.slRemain) + "KK)"
+          },
+          {
+            title: "매출 전년비 (YoY%)",
+            topBadge: badgeYoY(slVsBs, "%p 전사대비"),
+            sub: "전년 동월/동기 대비 매출 증감률",
+            main: textYoY(s.slYoy),
+            footL: "BS 전사 매출 YoY", footR: plainYoY(s.bsSlYoy),
+            histFn: (d) => plainYoY(d.slYoy)
+          },
+          {
+            title: "당월 취소 · 취소율",
+            topBadge: '<span class="d5-badge ' + (s.cancelRate >= 18 ? "red" : "neutral") + '">취소율 ' + s.cancelRate.toFixed(1) + '%</span>',
+            sub: "당월 누적 취소금액 (총판 대비 비율)",
+            main: fmt(s.cancelMonthly) + '<small class="text-[14px] font-semibold text-slate-500 ml-1">KK</small>',
+            footL: "당일 취소금액", footR: fmt(s.cancelDaily) + "KK",
+            histFn: (d) => fmt(d.cancelMonthly) + "KK (" + d.cancelRate.toFixed(1) + "%)"
+          },
+          {
+            title: "구독 · 제휴 실적",
+            topBadge: badgeYoY(s.subYoy, "% 구독YoY"),
+            sub: "가전구독 비중 " + s.subShare.toFixed(1) + "% · 웨딩/제휴 연결",
+            main: fmt(s.subMonthly) + '<small class="text-[14px] font-semibold text-slate-500 ml-1">KK</small>',
+            footL: "제휴 연결 건수", footR: fmt(s.partnerCases) + "건",
+            histFn: (d) => fmt(d.subMonthly) + "KK (비중 " + d.subShare.toFixed(1) + "%)"
+          }
+        ];
+
+        document.getElementById("masterCardsGrid").innerHTML = cards.map((c) => {
+          const listHtml = historySeries.map((h) =>
+            '<li class="flex items-center justify-between py-1.5 border-t border-slate-100 text-[12px]">' +
+              '<span class="text-slate-500">' + h.label + '</span>' +
+              '<b class="text-slate-800 tabular-nums">' + c.histFn(h.data) + '</b>' +
+            '</li>'
+          ).join("");
+
+          return '<article class="bg-white border border-[#e6e9ef] rounded-xl p-4 shadow-[0_2px_8px_rgba(32,38,50,0.02)]">' +
+            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+              '<h3 class="text-[14px] font-extrabold text-slate-800">' + c.title + '</h3>' +
+              c.topBadge +
+            '</div>' +
+            '<span class="text-[12px] text-slate-500 block">' + c.sub + '</span>' +
+            '<div class="text-[26px] font-extrabold tracking-tight text-slate-900 tabular-nums mt-1">' + c.main + '</div>' +
+            '<div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[12.5px]">' +
+              '<span class="text-slate-500">' + c.footL + '</span>' +
+              '<b class="text-slate-900 tabular-nums">' + c.footR + '</b>' +
+            '</div>' +
+            '<details class="mt-2">' +
+              '<summary class="pt-1.5 flex items-center justify-between text-[12px] font-bold text-slate-500 hover:text-[#a50034]">' +
+                '<span>9~11월 추이 펼치기</span>' +
+                '<svg class="chev transition-transform duration-150" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>' +
+              '</summary>' +
+              '<ul class="mt-2">' + listHtml + '</ul>' +
+            '</details>' +
+          '</article>';
+        }).join("");
+
+        /* 우측 강남 전체 vs D5 제외 대조 리스트 */
+        const a = snap.summary.all, e = snap.summary.exD5;
+        const rows = [
+          ["당월 총판 (이동목표비)", fmt(a.cpMonthly) + "KK (" + a.cpRate.toFixed(1) + "%)", fmt(e.cpMonthly) + "KK (" + e.cpRate.toFixed(1) + "%)"],
+          ["총판 전년비 (YoY%)", badgeYoY(a.cpYoy), badgeYoY(e.cpYoy)],
+          ["당월 매출 (이동목표비)", fmt(a.slMonthly) + "KK (" + a.slRate.toFixed(1) + "%)", fmt(e.slMonthly) + "KK (" + e.slRate.toFixed(1) + "%)"],
+          ["매출 전년비 (YoY%)", badgeYoY(a.slYoy), badgeYoY(e.slYoy)],
+          ["당월 취소율 / 구독비중", a.cancelRate.toFixed(1) + "% / " + a.subShare.toFixed(1) + "%", e.cancelRate.toFixed(1) + "% / " + e.subShare.toFixed(1) + "%"]
+        ];
+        document.getElementById("scopeCompareRows").innerHTML = rows.map((r) =>
+          '<div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[12.5px]">' +
+            '<span class="font-bold text-slate-600">' + r[0] + '</span>' +
+            '<div class="flex items-center gap-2 tabular-nums">' +
+              '<span class="text-slate-400">전체 <b class="text-slate-900">' + r[1] + '</b></span>' +
+              '<span class="text-slate-300">|</span>' +
+              '<span class="text-slate-400">D5제외 <b class="text-slate-800">' + r[2] + '</b></span>' +
+            '</div>' +
+          '</div>'
+        ).join("");
+
+        renderSvgChart();
+      }
+
+      document.getElementById("chartModeYoy").addEventListener("click", () => {
+        state.chartMode = "yoy";
+        document.getElementById("chartModeYoy").classList.add("active");
+        document.getElementById("chartModeRate").classList.remove("active");
+        renderSvgChart();
+      });
+      document.getElementById("chartModeRate").addEventListener("click", () => {
+        state.chartMode = "rate";
+        document.getElementById("chartModeRate").classList.add("active");
+        document.getElementById("chartModeYoy").classList.remove("active");
+        renderSvgChart();
+      });
+
+      function renderSvgChart() {
+        const isYoy = state.chartMode === "yoy";
+        const series = [
+          { lbl: "9월 마감",  s: PAST_MONTHS[0][state.scope], key: "2026-09-30" },
+          { lbl: "10월 마감", s: PAST_MONTHS[1][state.scope], key: "2026-10-31" },
+          { lbl: "11월 마감", s: SNAPSHOTS["2026-11-30"].summary[state.scope], key: "2026-11-30" },
+          { lbl: "12/01 일마감", s: SNAPSHOTS["2026-12-01"].summary[state.scope], key: "2026-12-01" }
+        ].map((item) => ({
+          lbl: item.lbl,
+          active: item.key === state.date,
+          v1: isYoy ? item.s.cpYoy : item.s.cpRate,
+          v2: isYoy ? item.s.slYoy : item.s.slRate
+        }));
+
+        document.getElementById("chartLegend").innerHTML =
+          '<span class="inline-flex items-center gap-1.5 text-[#a50034]"><i class="w-2.5 h-2.5 rounded-sm bg-[#a50034] inline-block"></i>' + (isYoy ? "총판 전년비(YoY%)" : "총판 이동목표비(%)") + '</span>' +
+          '<span class="inline-flex items-center gap-1.5 text-[#147768]"><i class="w-2.5 h-2.5 rounded-sm bg-[#147768] inline-block"></i>' + (isYoy ? "매출 전년비(YoY%)" : "매출 이동목표비(%)") + '</span>' +
+          '<small class="text-slate-400 font-medium ml-auto">' + (state.scope === "all" ? "강남담당 전체" : "D5 제외") + ' 기준</small>';
+
+        const W = 700, H = 225, pL = 54, pR = 38, pT = 28, pB = 34;
+        const allVals = series.map((p) => p.v1).concat(series.map((p) => p.v2));
+        if (isYoy) allVals.push(0);
+        else allVals.push(100);
+
+        const minV = Math.floor(Math.min.apply(null, allVals) - 4);
+        const maxV = Math.ceil(Math.max.apply(null, allVals) + 4);
+        const xOf = (i) => pL + (i / (series.length - 1)) * (W - pL - pR);
+        const yOf = (v) => pT + ((maxV - v) / (maxV - minV)) * (H - pT - pB);
+
+        let grids = "";
+        for (let i = 0; i <= 4; i++) {
+          const gv = minV + ((maxV - minV) * i) / 4;
+          const gy = yOf(gv);
+          const gTxt = gv < 0 ? "△" + Math.abs(gv).toFixed(0) + "%" : gv.toFixed(0) + "%";
+          grids += '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + gy + '" y2="' + gy + '" stroke="#e6e9ef" stroke-dasharray="4 4"/>' +
+                   '<text x="' + (pL - 8) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="11" fill="#687386">' + gTxt + '</text>';
+        }
+
+        const baseVal = isYoy ? 0 : 100;
+        const refLine = (baseVal >= minV && baseVal <= maxV)
+          ? '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + yOf(baseVal) + '" y2="' + yOf(baseVal) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 3"/>'
+          : "";
+
+        const path1 = series.map((p, i) => (i === 0 ? "M" : "L") + xOf(i) + "," + yOf(p.v1)).join(" ");
+        const path2 = series.map((p, i) => (i === 0 ? "M" : "L") + xOf(i) + "," + yOf(p.v2)).join(" ");
+
+        const nodes = series.map((p, i) => {
+          const x = xOf(i), y1 = yOf(p.v1), y2 = yOf(p.v2);
+          const t1 = isYoy ? plainYoY(p.v1) : p.v1.toFixed(1) + "%";
+          const t2 = isYoy ? plainYoY(p.v2) : p.v2.toFixed(1) + "%";
+          const highlight = p.active ? '<rect x="' + (x - 40) + '" y="' + (H - 24) + '" width="80" height="20" rx="5" fill="#faedf2"/>' : "";
+          return highlight +
+            '<text x="' + x + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11.5" font-weight="' + (p.active ? "800" : "600") + '" fill="' + (p.active ? "#a50034" : "#687386") + '">' + p.lbl + '</text>' +
+            '<circle cx="' + x + '" cy="' + y1 + '" r="' + (p.active ? "5.5" : "4.2") + '" fill="#a50034" stroke="#fff" stroke-width="2"><title>' + p.lbl + " 총판 " + t1 + '</title></circle>' +
+            '<text x="' + x + '" y="' + (y1 - 10) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#a50034">' + t1 + '</text>' +
+            '<circle cx="' + x + '" cy="' + y2 + '" r="' + (p.active ? "5.5" : "4.2") + '" fill="#147768" stroke="#fff" stroke-width="2"><title>' + p.lbl + " 매출 " + t2 + '</title></circle>' +
+            '<text x="' + x + '" y="' + (y2 + 17) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#147768">' + t2 + '</text>';
+        }).join("");
+
+        document.getElementById("svgChartBox").innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-auto block">' +
+            grids + refLine +
+            '<path d="' + path1 + '" fill="none" stroke="#a50034" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<path d="' + path2 + '" fill="none" stroke="#147768" stroke-width="2.8" stroke-linejoin="round"/>' +
+            nodes +
+          '</svg>';
+      }
+
+      /* 2. 전사 · 타 담당 비교 (가로 막대 + 상세 비교표) */
+      function renderBenchmark(snap) {
+        const divs = snap.divisions;
+        const buildBars = (rateKey, yoyKey) => divs.map((d) => {
+          const isGN = d.key === "GN";
+          const isEx = d.key === "EXD5";
+          const isBS = d.key === "BS";
+          const barColor = isGN ? "#a50034" : isEx ? "#147768" : isBS ? "#334155" : "#94a3b8";
+          const pctW = Math.min(100, Math.max(10, (d[rateKey] / 115) * 100));
+          return '<div class="' + (isGN ? "p-2.5 -mx-2.5 rounded-xl bg-rose-50/60 border border-rose-100" : isEx ? "p-2.5 -mx-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100" : "") + '">' +
+            '<div class="flex items-center justify-between text-[13px] mb-1.5 tabular-nums">' +
+              '<span class="' + (isGN || isEx || isBS ? "font-extrabold text-slate-900" : "font-semibold text-slate-600") + '">' + d.name + '</span>' +
+              '<div class="flex items-center gap-2.5">' +
+                badgeYoY(d[yoyKey]) +
+                '<b class="w-14 text-right text-slate-900 font-extrabold">' + d[rateKey].toFixed(1) + '%</b>' +
+              '</div>' +
+            '</div>' +
+            '<div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">' +
+              '<div class="h-full rounded-full transition-all duration-300" style="width:' + pctW.toFixed(1) + '%;background:' + barColor + ';"></div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        document.getElementById("divBarsCp").innerHTML = buildBars("cpRate", "cpYoy");
+        document.getElementById("divBarsSl").innerHTML = buildBars("slRate", "slYoy");
+
+        document.getElementById("divisionTable").innerHTML =
+          '<thead><tr>' +
+            '<th>구분</th><th>총판 목표(KK)</th><th>총판 당월(KK)</th><th>총판 이동목표비</th><th>총판 전년비(YoY)</th>' +
+            '<th>매출 목표(KK)</th><th>매출 당월(KK)</th><th>매출 이동목표비</th><th>매출 전년비(YoY)</th><th>잔여목표(KK)</th><th>취소율</th>' +
+          '</tr></thead><tbody>' +
+          divs.map((d) => {
+            const rowCls = d.key === "GN" ? "row-gn" : d.key === "EXD5" ? "row-exd5" : d.key === "BS" ? "row-bs" : "";
+            const barColor = d.key === "GN" ? "#a50034" : d.key === "EXD5" ? "#147768" : "#64748b";
+            return '<tr class="' + rowCls + '">' +
+              '<td>' + d.name + '</td>' +
+              '<td>' + fmt(d.cpTarget) + '</td>' +
+              '<td>' + fmt(d.cpMonthly) + '</td>' +
+              '<td class="' + (d.cpRate < 70 ? "cell-alert" : "") + '">' +
+                '<div class="inline-flex items-center gap-2"><div class="w-14 h-1.5 bg-slate-200 rounded-full overflow-hidden hidden sm:block"><div class="h-full rounded-full" style="width:' + Math.min(100, d.cpRate) + '%;background:' + barColor + ';"></div></div><span>' + d.cpRate.toFixed(1) + '%</span></div>' +
+              '</td>' +
+              '<td>' + badgeYoY(d.cpYoy) + '</td>' +
+              '<td>' + fmt(d.slTarget) + '</td>' +
+              '<td>' + fmt(d.slMonthly) + '</td>' +
+              '<td>' + d.slRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(d.slYoy) + '</td>' +
+              '<td>' + fmt(d.slRemain) + '</td>' +
+              '<td>' + d.cancelRate.toFixed(1) + '%</td>' +
+            '</tr>';
+          }).join("") + '</tbody>';
+      }
+
+      /* 3. 실행팀 · 리그 현황 */
+      function renderTeamsAndLeagues(snap) {
+        const teams = snap.teams;
+        document.getElementById("teamCardsGrid").innerHTML = teams.map((t) =>
+          '<button type="button" data-jump-team="' + t.name + '" class="jump-team-btn bg-white border border-[#e6e9ef] hover:border-[#a50034] rounded-xl p-4 text-left transition shadow-[0_2px_8px_rgba(32,38,50,0.02)]">' +
+            '<div class="flex items-center justify-between mb-2">' +
+              '<div><b class="text-[16px] font-extrabold text-slate-900">' + t.name + '</b><small class="text-slate-400 ml-1.5 font-semibold">' + t.role + '</small></div>' +
+              '<span class="d5-badge ' + (t.cpRate < 75 ? "red" : "green") + '">총판 ' + t.cpRate.toFixed(1) + '%</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 my-2.5 text-[12px] tabular-nums">' +
+              '<div class="p-2.5 rounded-lg bg-slate-50">' +
+                '<span class="text-slate-400 block mb-0.5">당월 총판 / YoY</span>' +
+                '<b class="text-[14px] text-slate-900 block mb-1">' + fmt(t.cpMonthly) + 'KK</b>' +
+                badgeYoY(t.cpYoy) +
+              '</div>' +
+              '<div class="p-2.5 rounded-lg bg-slate-50">' +
+                '<span class="text-slate-400 block mb-0.5">당월 매출 / YoY</span>' +
+                '<b class="text-[14px] text-slate-900 block mb-1">' + fmt(t.slMonthly) + 'KK</b>' +
+                badgeYoY(t.slYoy) +
+              '</div>' +
+            '</div>' +
+            '<div class="pt-2 border-t border-slate-100 flex justify-between text-[12px] text-slate-500 tabular-nums">' +
+              '<span>취소율 ' + t.cancelRate.toFixed(1) + '%</span>' +
+              '<span class="font-bold text-[#a50034]">소속 지점 보기 →</span>' +
+            '</div>' +
+          '</button>'
+        ).join("");
+
+        document.querySelectorAll(".jump-team-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            document.getElementById("teamFilterSel").value = this.getAttribute("data-jump-team");
+            document.getElementById("leagueFilterSel").value = "all";
+            switchTab("branches");
+          });
+        });
+
+        const tCpT = teams.reduce((s, t) => s + t.cpTarget, 0);
+        const tCpM = teams.reduce((s, t) => s + t.cpMonthly, 0);
+        const tSlT = teams.reduce((s, t) => s + t.slTarget, 0);
+        const tSlM = teams.reduce((s, t) => s + t.slMonthly, 0);
+        const tRem = teams.reduce((s, t) => s + t.slRemain, 0);
+        const avgTCpYoy = teams.reduce((s, t) => s + t.cpYoy, 0) / teams.length;
+        const avgTSlYoy = teams.reduce((s, t) => s + t.slYoy, 0) / teams.length;
+
+        document.getElementById("teamTable").innerHTML =
+          '<thead><tr><th>실행팀</th><th>총판 목표(KK)</th><th>총판 당월(KK)</th><th>총판 이동목표비</th><th>총판 전년비(YoY)</th><th>매출 목표(KK)</th><th>매출 당월(KK)</th><th>매출 이동목표비</th><th>매출 전년비(YoY)</th><th>잔여목표(KK)</th><th>취소율</th></tr></thead><tbody>' +
+          teams.map((t) =>
+            '<tr>' +
+              '<td class="font-extrabold text-slate-900">' + t.name + ' <small class="text-slate-400 font-normal">(' + t.role + ')</small></td>' +
+              '<td>' + fmt(t.cpTarget) + '</td><td>' + fmt(t.cpMonthly) + '</td>' +
+              '<td class="' + (t.cpRate < 75 ? "cell-alert" : "") + '">' + t.cpRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(t.cpYoy) + '</td>' +
+              '<td>' + fmt(t.slTarget) + '</td><td>' + fmt(t.slMonthly) + '</td>' +
+              '<td>' + t.slRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(t.slYoy) + '</td>' +
+              '<td>' + fmt(t.slRemain) + '</td>' +
+              '<td>' + t.cancelRate.toFixed(1) + '%</td>' +
+            '</tr>'
+          ).join("") +
+          '</tbody><tfoot><tr><th>4개 실행팀 합계 (D5 직할 제외)</th><td>' + fmt(tCpT) + '</td><td>' + fmt(tCpM) + '</td><td>' + ((tCpM / tCpT) * 100).toFixed(1) + '%</td><td>' + badgeYoY(avgTCpYoy) + '</td><td>' + fmt(tSlT) + '</td><td>' + fmt(tSlM) + '</td><td>' + ((tSlM / tSlT) * 100).toFixed(1) + '%</td><td>' + badgeYoY(avgTSlYoy) + '</td><td>' + fmt(tRem) + '</td><td>—</td></tr></tfoot>';
+
+        /* 4개 리그(U/G, P, S/A, B/C) 소계 */
+        const leagues = state.scope === "exD5" ? snap.leaguesExD5 : snap.leaguesAll;
+        document.getElementById("leagueCardsGrid").innerHTML = leagues.map((lg) =>
+          '<button type="button" data-jump-league="' + lg.code + '" class="jump-league-btn border border-[#e6e9ef] hover:border-[#a50034] rounded-xl p-4 bg-slate-50/70 text-left transition">' +
+            '<div class="flex items-center justify-between mb-1">' +
+              '<b class="text-[15.5px] font-extrabold text-slate-900">' + lg.code + ' 리그</b>' +
+              '<span class="d5-badge neutral">' + lg.cnt + '개점</span>' +
+            '</div>' +
+            '<span class="text-[12px] text-slate-500 block mb-2">' + lg.desc + '</span>' +
+            '<div class="text-[22px] font-extrabold text-slate-900 tabular-nums">' + fmt(lg.cpMonthly) + '<small class="text-[13px] text-slate-500 ml-1">KK</small></div>' +
+            '<div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[12px] tabular-nums">' +
+              '<span class="font-bold text-slate-700">이동목표 ' + lg.cpRate.toFixed(1) + '%</span>' +
+              badgeYoY(lg.cpYoy) +
+            '</div>' +
+          '</button>'
+        ).join("");
+
+        document.querySelectorAll(".jump-league-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            document.getElementById("leagueFilterSel").value = this.getAttribute("data-jump-league");
+            document.getElementById("teamFilterSel").value = "all";
+            switchTab("branches");
+          });
+        });
+
+        const lCpT = leagues.reduce((s, l) => s + l.cpTarget, 0);
+        const lCpM = leagues.reduce((s, l) => s + l.cpMonthly, 0);
+        const lSlT = leagues.reduce((s, l) => s + l.slTarget, 0);
+        const lSlM = leagues.reduce((s, l) => s + l.slMonthly, 0);
+        const lRem = leagues.reduce((s, l) => s + l.slRemain, 0);
+
+        document.getElementById("leagueTable").innerHTML =
+          '<thead><tr><th>리그 구분</th><th class="col-left">리그 설명</th><th>지점수</th><th>총판 목표(KK)</th><th>총판 당월(KK)</th><th>총판 이동목표비</th><th>총판 전년비(YoY)</th><th>매출 목표(KK)</th><th>매출 당월(KK)</th><th>매출 이동목표비</th><th>매출 전년비(YoY)</th><th>잔여목표(KK)</th></tr></thead><tbody>' +
+          leagues.map((l) =>
+            '<tr>' +
+              '<td class="font-extrabold text-slate-900">' + l.code + ' 소계</td>' +
+              '<td class="col-left text-slate-500">' + l.desc + '</td>' +
+              '<td>' + l.cnt + '</td>' +
+              '<td>' + fmt(l.cpTarget) + '</td><td>' + fmt(l.cpMonthly) + '</td>' +
+              '<td class="' + (l.cpRate < 72 ? "cell-alert" : "") + '">' + l.cpRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(l.cpYoy) + '</td>' +
+              '<td>' + fmt(l.slTarget) + '</td><td>' + fmt(l.slMonthly) + '</td>' +
+              '<td>' + l.slRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(l.slYoy) + '</td>' +
+              '<td>' + fmt(l.slRemain) + '</td>' +
+            '</tr>'
+          ).join("") +
+          '</tbody><tfoot><tr><th>리그 전체 합계</th><th></th><td>' + leagues.reduce((s, l) => s + l.cnt, 0) + '</td><td>' + fmt(lCpT) + '</td><td>' + fmt(lCpM) + '</td><td>' + ((lCpM / lCpT) * 100).toFixed(1) + '%</td><td>' + badgeYoY(snap.summary[state.scope].cpYoy) + '</td><td>' + fmt(lSlT) + '</td><td>' + fmt(lSlM) + '</td><td>' + ((lSlM / lSlT) * 100).toFixed(1) + '%</td><td>' + badgeYoY(snap.summary[state.scope].slYoy) + '</td><td>' + fmt(lRem) + '</td></tr></tfoot>';
+      }
+
+      /* 4. 지점별 상세 & Red 시그널 */
+      document.querySelectorAll(".btab-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          state.branchTab = this.getAttribute("data-btab");
+          document.querySelectorAll(".btab-btn").forEach((b) => b.classList.toggle("active", b === this));
+          renderBranches(curSnap());
+        });
+      });
+      document.getElementById("teamFilterSel").addEventListener("change", () => renderBranches(curSnap()));
+      document.getElementById("leagueFilterSel").addEventListener("change", () => renderBranches(curSnap()));
+      document.getElementById("branchSortSel").addEventListener("change", () => renderBranches(curSnap()));
+      document.getElementById("branchSearchInp").addEventListener("input", () => renderBranches(curSnap()));
+      document.getElementById("resetFilterBtn").addEventListener("click", () => {
+        document.getElementById("teamFilterSel").value = "all";
+        document.getElementById("leagueFilterSel").value = "all";
+        document.getElementById("branchSortSel").value = "cpDesc";
+        document.getElementById("branchSearchInp").value = "";
+        renderBranches(curSnap());
+      });
+
+      function renderBranches(snap) {
+        const base = state.scope === "exD5" ? snap.branches.filter((b) => !b.isD5) : snap.branches.slice();
+
+        const redRate = base.filter((b) => b.cpRate < 70).sort((a, b) => a.cpRate - b.cpRate);
+        const redYoy  = base.filter((b) => b.cpYoy <= -15).sort((a, b) => a.cpYoy - b.cpYoy);
+        const redCan  = base.filter((b) => b.cancelRate >= 20).sort((a, b) => b.cancelRate - a.cancelRate);
+
+        const makeRedCard = (title, rule, arr, labelFn) =>
+          '<article class="bg-white border border-rose-200 border-l-4 border-l-[#a50034] rounded-xl p-4">' +
+            '<div class="flex items-center justify-between mb-1">' +
+              '<h3 class="text-[14.5px] font-extrabold text-slate-900">' + title + '</h3>' +
+              '<span class="d5-badge ' + (arr.length ? "red" : "green") + '">' + arr.length + '개 지점</span>' +
+            '</div>' +
+            '<p class="text-[12px] text-slate-500 mb-3">' + rule + '</p>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              (arr.length
+                ? arr.map((b) => '<button type="button" data-pick-br="' + b.name + '" class="pick-br-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[#a50034] text-[12px] font-extrabold tabular-nums transition">' + b.name + ' · ' + labelFn(b) + '</button>').join("")
+                : '<span class="d5-badge green">해당 경고 지점 없음</span>') +
+            '</div>' +
+          '</article>';
+
+        document.getElementById("redSignalGrid").innerHTML =
+          makeRedCard("이동목표 70% 미만", "당월 총판 이동목표 달성률 70.0% 미만 지점", redRate, (b) => b.cpRate.toFixed(1) + "%") +
+          makeRedCard("전년비 △15% 이하", "총판 전년 동기 대비 △15.0% 이하 역신장 지점", redYoy, (b) => plainYoY(b.cpYoy)) +
+          makeRedCard("취소율 20% 이상", "당월 누적 취소금액 / 총판 비중 20.0% 이상 지점", redCan, (b) => b.cancelRate.toFixed(1) + "%");
+
+        document.querySelectorAll(".pick-br-btn").forEach((b) => {
+          b.addEventListener("click", function () {
+            document.getElementById("teamFilterSel").value = "all";
+            document.getElementById("leagueFilterSel").value = "all";
+            document.getElementById("branchSearchInp").value = this.getAttribute("data-pick-br");
+            renderBranches(curSnap());
+          });
+        });
+
+        let list = base.slice();
+        const tf = document.getElementById("teamFilterSel").value;
+        const lf = document.getElementById("leagueFilterSel").value;
+        const sk = document.getElementById("branchSortSel").value;
+        const q = (document.getElementById("branchSearchInp").value || "").trim().toLowerCase();
+
+        if (tf !== "all") list = list.filter((b) => b.team === tf);
+        if (lf !== "all") list = list.filter((b) => b.league === lf);
+        if (q) list = list.filter((b) => b.name.toLowerCase().indexOf(q) >= 0);
+
+        list.sort((a, b) => {
+          if (sk === "cpYoyAsc") return a.cpYoy - b.cpYoy;
+          if (sk === "cpRateAsc") return a.cpRate - b.cpRate;
+          if (sk === "slYoyAsc") return a.slYoy - b.slYoy;
+          if (sk === "canDesc") return b.cancelRate - a.cancelRate;
+          return b.cpMonthly - a.cpMonthly;
+        });
+
+        const sumCpT = list.reduce((s, b) => s + b.cpTarget, 0);
+        const sumCpD = list.reduce((s, b) => s + b.cpDaily, 0);
+        const sumCpM = list.reduce((s, b) => s + b.cpMonthly, 0);
+        const sumSlT = list.reduce((s, b) => s + b.slTarget, 0);
+        const sumSlM = list.reduce((s, b) => s + b.slMonthly, 0);
+        const sumRem = list.reduce((s, b) => s + b.slRemain, 0);
+        const sumCan = list.reduce((s, b) => s + b.cancelAmt, 0);
+        const sumSub = list.reduce((s, b) => s + b.subAmt, 0);
+        const avgCpYoy = list.length ? list.reduce((s, b) => s + b.cpYoy, 0) / list.length : 0;
+        const avgSlYoy = list.length ? list.reduce((s, b) => s + b.slYoy, 0) / list.length : 0;
+
+        let th = "", tb = "", tfRow = "";
+        if (state.branchTab === "yoy") {
+          th = '<tr><th>지점명</th><th class="col-left">실행팀 · 리그</th><th>당월 총판(KK)</th><th>이동목표비</th><th>총판 전년비(YoY)</th><th>당월 매출(KK)</th><th>매출 전년비(YoY)</th><th>구독 전년비</th></tr>';
+          tb = list.map((b) =>
+            '<tr class="' + (b.isD5 ? "row-gn" : "") + '">' +
+              '<td class="font-extrabold text-slate-900">' + b.name + '</td>' +
+              '<td class="col-left text-slate-500">' + b.team + ' · <b class="text-slate-700">' + b.league + '</b></td>' +
+              '<td>' + fmt(b.cpMonthly) + '</td>' +
+              '<td class="' + (b.cpRate < 70 ? "cell-alert" : "") + '">' + b.cpRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(b.cpYoy) + '</td>' +
+              '<td>' + fmt(b.slMonthly) + '</td>' +
+              '<td>' + badgeYoY(b.slYoy) + '</td>' +
+              '<td>' + badgeYoY(b.subYoy) + '</td>' +
+            '</tr>'
+          ).join("");
+          tfRow = '<tr><th>조회 지점 합계/평균 (' + list.length + '개점)</th><th></th><td>' + fmt(sumCpM) + '</td><td>' + (sumCpT ? ((sumCpM / sumCpT) * 100).toFixed(1) : "0.0") + '%</td><td>' + badgeYoY(avgCpYoy) + '</td><td>' + fmt(sumSlM) + '</td><td>' + badgeYoY(avgSlYoy) + '</td><td>—</td></tr>';
+        } else if (state.branchTab === "cp") {
+          th = '<tr><th>지점명</th><th class="col-left">실행팀 · 리그</th><th>총판 목표(KK)</th><th>당일 총판(KK)</th><th>당월 총판(KK)</th><th>이동목표비(%)</th><th>총판 전년비(YoY)</th></tr>';
+          tb = list.map((b) =>
+            '<tr class="' + (b.isD5 ? "row-gn" : "") + '">' +
+              '<td class="font-extrabold text-slate-900">' + b.name + '</td>' +
+              '<td class="col-left text-slate-500">' + b.team + ' · ' + b.league + '</td>' +
+              '<td>' + fmt(b.cpTarget) + '</td><td>' + fmt(b.cpDaily) + '</td><td>' + fmt(b.cpMonthly) + '</td>' +
+              '<td class="' + (b.cpRate < 70 ? "cell-alert" : "") + '">' + b.cpRate.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(b.cpYoy) + '</td>' +
+            '</tr>'
+          ).join("");
+          tfRow = '<tr><th>조회 지점 합계/평균</th><th></th><td>' + fmt(sumCpT) + '</td><td>' + fmt(sumCpD) + '</td><td>' + fmt(sumCpM) + '</td><td>' + (sumCpT ? ((sumCpM / sumCpT) * 100).toFixed(1) : "0.0") + '%</td><td>' + badgeYoY(avgCpYoy) + '</td></tr>';
+        } else if (state.branchTab === "sl") {
+          th = '<tr><th>지점명</th><th class="col-left">실행팀 · 리그</th><th>매출 목표(KK)</th><th>당월 매출(KK)</th><th>이동목표비(%)</th><th>잔여목표(KK)</th><th>매출 전년비(YoY)</th></tr>';
+          tb = list.map((b) =>
+            '<tr class="' + (b.isD5 ? "row-gn" : "") + '">' +
+              '<td class="font-extrabold text-slate-900">' + b.name + '</td>' +
+              '<td class="col-left text-slate-500">' + b.team + ' · ' + b.league + '</td>' +
+              '<td>' + fmt(b.slTarget) + '</td><td>' + fmt(b.slMonthly) + '</td>' +
+              '<td class="' + (b.slRate < 70 ? "cell-alert" : "") + '">' + b.slRate.toFixed(1) + '%</td>' +
+              '<td>' + fmt(b.slRemain) + '</td>' +
+              '<td>' + badgeYoY(b.slYoy) + '</td>' +
+            '</tr>'
+          ).join("");
+          tfRow = '<tr><th>조회 지점 합계/평균</th><th></th><td>' + fmt(sumSlT) + '</td><td>' + fmt(sumSlM) + '</td><td>' + (sumSlT ? ((sumSlM / sumSlT) * 100).toFixed(1) : "0.0") + '%</td><td>' + fmt(sumRem) + '</td><td>' + badgeYoY(avgSlYoy) + '</td></tr>';
         } else {
-          syncMasterToCloud();
+          th = '<tr><th>지점명</th><th class="col-left">실행팀 · 리그</th><th>당월 취소(KK)</th><th>취소율(%)</th><th>가전구독(KK)</th><th>구독 비중(%)</th><th>구독 전년비(YoY)</th></tr>';
+          tb = list.map((b) =>
+            '<tr class="' + (b.isD5 ? "row-gn" : "") + '">' +
+              '<td class="font-extrabold text-slate-900">' + b.name + '</td>' +
+              '<td class="col-left text-slate-500">' + b.team + ' · ' + b.league + '</td>' +
+              '<td>' + fmt(b.cancelAmt) + '</td>' +
+              '<td class="' + (b.cancelRate >= 20 ? "cell-alert" : "") + '">' + b.cancelRate.toFixed(1) + '%</td>' +
+              '<td>' + fmt(b.subAmt) + '</td><td>' + b.subShare.toFixed(1) + '%</td>' +
+              '<td>' + badgeYoY(b.subYoy) + '</td>' +
+            '</tr>'
+          ).join("");
+          tfRow = '<tr><th>조회 지점 합계/비중</th><th></th><td>' + fmt(sumCan) + '</td><td>' + (sumCpM ? ((sumCan / sumCpM) * 100).toFixed(1) : "0.0") + '%</td><td>' + fmt(sumSub) + '</td><td>' + (sumCpM ? ((sumSub / sumCpM) * 100).toFixed(1) : "0.0") + '%</td><td>—</td></tr>';
+        }
+
+        document.getElementById("branchTable").innerHTML = "<thead>" + th + "</thead><tbody>" + tb + "</tbody><tfoot>" + tfRow + "</tfoot>";
+      }
+
+      /* 5. [장표 사진 등록 / 원본 보기] 심플 모달 & 확대/축소 & 붙여넣기 */
+      function renderSheetModalContent() {
+        const snap = curSnap();
+        document.getElementById("modalDateTitle").textContent = snap.title;
+        const photoUrl = state.photos[state.date];
+        document.getElementById("clearPhotoBtn").classList.toggle("hidden", !photoUrl);
+
+        const viewer = document.getElementById("sheetViewerArea");
+        if (photoUrl) {
+          viewer.innerHTML =
+            '<div id="zoomTarget" class="transition-transform origin-top" style="transform:scale(' + state.zoom + ');">' +
+              '<img src="' + photoUrl + '" alt="등록된 원본 장표" class="max-w-full h-auto rounded-xl shadow-lg border border-slate-200"/>' +
+            '</div>';
+        } else {
+          const sAll = snap.summary.all, sEx = snap.summary.exD5;
+          viewer.innerHTML =
+            '<div id="zoomTarget" class="bg-white border border-slate-200 rounded-2xl p-6 max-w-[780px] w-full shadow-sm transition-transform origin-top" style="transform:scale(' + state.zoom + ');">' +
+              '<div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">' +
+                '<div><span class="d5-badge red mb-1">원본 장표 요약 프리뷰</span><h4 class="text-[17px] font-extrabold text-slate-900">■ 총판, 매출 추정지표 (' + snap.title + ')</h4></div>' +
+                '<span class="text-[12px] text-slate-400">단위: 1KK = 100만원</span>' +
+              '</div>' +
+              '<p class="text-[13px] text-slate-600 mb-4">아직 이 날짜에 첨부된 장표 캡처 이미지가 없습니다. 상단 <b>[+ 사진 파일 선택]</b> 또는 <b>Ctrl+V</b>로 장표 사진을 올리면 고화질 원본을 확대/축소하며 열람할 수 있습니다.</p>' +
+              '<div class="d5-table-wrap"><table class="d5-table"><thead><tr><th>구분</th><th>총판 목표</th><th>총판 당월</th><th>이동목표비</th><th>총판 YoY</th><th>매출 목표</th><th>매출 당월</th><th>이동목표비</th><th>매출 YoY</th></tr></thead><tbody>' +
+                '<tr class="row-bs"><td>BS 전사</td><td>' + fmt(snap.divisions[0].cpTarget) + '</td><td>' + fmt(snap.divisions[0].cpMonthly) + '</td><td>' + snap.divisions[0].cpRate.toFixed(1) + '%</td><td>' + badgeYoY(snap.divisions[0].cpYoy) + '</td><td>' + fmt(snap.divisions[0].slTarget) + '</td><td>' + fmt(snap.divisions[0].slMonthly) + '</td><td>' + snap.divisions[0].slRate.toFixed(1) + '%</td><td>' + badgeYoY(snap.divisions[0].slYoy) + '</td></tr>' +
+                '<tr class="row-gn"><td>강남담당</td><td>' + fmt(sAll.cpTarget) + '</td><td>' + fmt(sAll.cpMonthly) + '</td><td>' + sAll.cpRate.toFixed(1) + '%</td><td>' + badgeYoY(sAll.cpYoy) + '</td><td>' + fmt(sAll.slTarget) + '</td><td>' + fmt(sAll.slMonthly) + '</td><td>' + sAll.slRate.toFixed(1) + '%</td><td>' + badgeYoY(sAll.slYoy) + '</td></tr>' +
+                '<tr class="row-exd5"><td>D5 제외</td><td>' + fmt(sEx.cpTarget) + '</td><td>' + fmt(sEx.cpMonthly) + '</td><td>' + sEx.cpRate.toFixed(1) + '%</td><td>' + badgeYoY(sEx.cpYoy) + '</td><td>' + fmt(sEx.slTarget) + '</td><td>' + fmt(sEx.slMonthly) + '</td><td>' + sEx.slRate.toFixed(1) + '%</td><td>' + badgeYoY(sEx.slYoy) + '</td></tr>' +
+              '</tbody></table></div>' +
+            '</div>';
+        }
+      }
+
+      function applyZoom(nextZoom) {
+        state.zoom = Math.min(2.5, Math.max(0.5, nextZoom));
+        document.getElementById("zoomPctLabel").textContent = Math.round(state.zoom * 100) + "%";
+        const z = document.getElementById("zoomTarget");
+        if (z) z.style.transform = "scale(" + state.zoom + ")";
+      }
+
+      document.getElementById("openSheetModalBtn").addEventListener("click", () => {
+        state.zoom = 1;
+        document.getElementById("zoomPctLabel").textContent = "100%";
+        renderSheetModalContent();
+        document.getElementById("sheetModal").classList.remove("hidden");
+        document.getElementById("sheetModal").classList.add("flex");
+      });
+      document.getElementById("closeSheetModalBtn").addEventListener("click", () => {
+        document.getElementById("sheetModal").classList.add("hidden");
+        document.getElementById("sheetModal").classList.remove("flex");
+      });
+      document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(state.zoom + 0.25));
+      document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(state.zoom - 0.25));
+      document.getElementById("resetZoomBtn").addEventListener("click", () => applyZoom(1));
+
+      function attachImageFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          state.photos[state.date] = ev.target.result;
+          state.zoom = 1;
+          document.getElementById("zoomPctLabel").textContent = "100%";
+          renderSheetModalContent();
+          toast(state.date + " 원본 장표 이미지가 등록되었습니다.");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("sheetFileInput").addEventListener("change", function (e) {
+        if (e.target.files && e.target.files[0]) attachImageFile(e.target.files[0]);
+      });
+      document.getElementById("clearPhotoBtn").addEventListener("click", function () {
+        delete state.photos[state.date];
+        renderSheetModalContent();
+        toast("등록된 장표 이미지를 초기화했습니다.");
+      });
+
+      window.addEventListener("paste", function (e) {
+        const modalOpen = !document.getElementById("sheetModal").classList.contains("hidden");
+        if (!modalOpen) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image") !== -1) {
+            attachImageFile(items[i].getAsFile());
+            break;
+          }
         }
       });
 
-      db.collection('gangnam_submissions_v4').onSnapshot(snap => {
-        snap.docChanges().forEach(ch => {
-          const d = ch.doc.data();
-          if (d && d.subJson) {
-            SUBMISSIONS_MAP[ch.doc.id] = JSON.parse(d.subJson);
-          }
-        });
-        renderAll();
-      });
-    } catch (e) {
-      console.warn('Firebase 오프라인 모드:', e);
-    }
-  }
-
-  function syncMasterToCloud() {
-    localStorage.setItem('GANGNAM_DATA_V4', JSON.stringify(APP_DATA));
-    if (isDbConnected && db) {
-      db.collection('gangnam_board').doc('ui_v4_master').set({
-        payload: JSON.stringify(APP_DATA),
-        updatedAt: new Date().toISOString()
-      }).catch(e => console.error(e));
-    }
-  }
-
-  function getPhotoSub(task, storeId) {
-    const key = `${task.id}__${storeId}`;
-    if (SUBMISSIONS_MAP[key]) return SUBMISSIONS_MAP[key];
-    if (!task.submissions[storeId]) {
-      const st = STORES.find(s => s.id === storeId);
-      task.submissions[storeId] = {
-        status: 'PENDING',
-        widePhoto: getStoreWideDefaultSvg(st ? st.name : ''),
-        zoomPhoto: getPopZoomDefaultSvg(),
-        afterPhoto: null,
-        opinion: '지점 사진을 등록해 주세요.',
-        updatedAt: '-'
-      };
-    }
-    return task.submissions[storeId];
-  }
-
-  function savePhotoSub(taskId, storeId, subObj) {
-    const key = `${taskId}__${storeId}`;
-    SUBMISSIONS_MAP[key] = subObj;
-    const task = APP_DATA.photoTasks.find(t => t.id === taskId);
-    if (task) task.submissions[storeId] = subObj;
-    localStorage.setItem('GANGNAM_DATA_V4', JSON.stringify(APP_DATA));
-
-    if (isDbConnected && db) {
-      db.collection('gangnam_submissions_v4').doc(key).set({
-        taskId, storeId,
-        subJson: JSON.stringify(subObj),
-        updatedAt: new Date().toISOString()
-      }).catch(e => console.error(e));
-    }
-  }
-
-  /********************************************************************
-   * 5. 전체 렌더링 (지점장 탭 + 관리자 탭)
-   ********************************************************************/
-  function getActiveStore() {
-    return STORES.find(s => s.id === sessionStoreId) || STORES[0];
-  }
-
-  function renderAll() {
-    const st = getActiveStore();
-    document.getElementById('topUserBadge').textContent =
-      sessionRole === 'ADMIN' ? `👑 관리자 (${st.name} 열람중)` :
-      sessionRole === 'EXEC' ? `🏃 실행팀 (${st.name} 열람중)` :
-      `🏢 ${st.name} · ${st.manager} 지점장`;
-
-    renderStoreTabViews();
-    renderAdminTabViews();
-  }
-
-  function navigateStoreScreen(scr) {
-    currentStoreScreen = scr;
-    ['HOME', 'PERF', 'PHOTO', 'BEST'].forEach(s => {
-      const el = document.getElementById('screen-' + s);
-      if (s === scr) el.classList.remove('hidden');
-      else el.classList.add('hidden');
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    renderStoreTabViews();
-  }
-
-  function renderStoreTabViews() {
-    const store = getActiveStore();
-
-    const rightBox = document.getElementById('storeHeaderRightBox');
-    if (sessionRole === 'STORE') {
-      rightBox.innerHTML = `<span class="text-sm font-extrabold text-neutral-800 bg-neutral-100 px-3 py-1.5 rounded-lg border border-neutral-200">🔒 ${store.name} (${store.manager})</span>`;
-    } else {
-      rightBox.innerHTML = `
-        <div class="relative">
-          <select onchange="changeInspectStore(this.value)" class="appearance-none bg-neutral-100 border border-neutral-200 rounded-lg pl-3 pr-6 py-1.5 text-xs font-extrabold text-neutral-800">
-            ${STORES.map(s => `<option value="${s.id}" ${s.id === store.id ? 'selected' : ''}>${s.name} (${s.manager})</option>`).join('')}
-          </select>
-          <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 text-xs">⌄</span>
-        </div>
-      `;
-    }
-
-    const filteredNotices = APP_DATA.notices.filter(n => n.tab === currentNewsTab);
-    document.getElementById('newsListContainer').innerHTML = filteredNotices.map(n => {
-      const confirmed = n.confirmedStores && n.confirmedStores.includes(store.id);
-      return `
-        <button onclick="openNoticeDetail('${n.id}')" class="w-full py-3.5 px-3.5 rounded-xl border border-neutral-100 bg-[#f9fafb] hover:bg-neutral-100 flex items-center justify-between text-left transition">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-neutral-700 shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[15px] font-extrabold text-neutral-900">${n.title}</span>
-                ${confirmed ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">확인완료</span>' : ''}
-              </div>
-              <div class="text-[12.5px] text-neutral-500 mt-0.5">${n.sub}</div>
-            </div>
-          </div>
-          <span class="text-neutral-400 text-lg">›</span>
-        </button>
-      `;
-    }).join('');
-
-    const curPhotoTask = APP_DATA.photoTasks.find(t => t.id === selectedPhotoTaskId) || APP_DATA.photoTasks[0];
-    const curSub = getPhotoSub(curPhotoTask, store.id);
-    const homeBadge = document.getElementById('homePhotoStatusBadge');
-    if (curSub) {
-      homeBadge.classList.remove('hidden');
-      if (curSub.status === 'REVISION_REQ') {
-        homeBadge.textContent = '보완 요청';
-        homeBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded border lg-red-text lg-red-border bg-rose-50';
-      } else if (curSub.status === 'APPROVED') {
-        homeBadge.textContent = '검수 완료';
-        homeBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded border text-emerald-700 border-emerald-500 bg-emerald-50';
-      } else {
-        homeBadge.textContent = '확인 대기';
-        homeBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded border text-amber-700 border-amber-500 bg-amber-50';
-      }
-    }
-
-    document.getElementById('perfHeaderStore').textContent = `${store.name} (${store.manager} 지점장)`;
-    document.getElementById('perfStoreSubLabel').textContent = `${store.name} · 이번 주 누적`;
-    const campSelect = document.getElementById('perfCampaignSelect');
-    campSelect.innerHTML = APP_DATA.perfCampaigns.map(c =>
-      `<option value="${c.id}" ${c.id === selectedPerfId ? 'selected' : ''}>${c.title}</option>`
-    ).join('');
-    const camp = APP_DATA.perfCampaigns.find(c => c.id === selectedPerfId) || APP_DATA.perfCampaigns[0];
-    document.getElementById('perfLabel1').textContent = camp.label1;
-    document.getElementById('perfLabel2').textContent = camp.label2;
-    document.getElementById('perfGuideBtnTitle').textContent = camp.guideTitle;
-    const rec = camp.records[store.id];
-    document.getElementById('perfInput1').value = rec ? rec.v1 : '';
-    document.getElementById('perfInput2').value = rec ? rec.v2 : '';
-
-    document.getElementById('photoTaskSelect').innerHTML = APP_DATA.photoTasks.map(t =>
-      `<option value="${t.id}" ${t.id === selectedPhotoTaskId ? 'selected' : ''}>${t.title}</option>`
-    ).join('');
-    document.getElementById('photoStoreNameLabel').textContent = `${store.name} · ${store.manager} 지점장`;
-    document.getElementById('photoZoomTitleLabel').textContent = curPhotoTask.zoomLabel || 'POP 확대 사진';
-    document.getElementById('photoWideImg').src = curSub.widePhoto;
-    document.getElementById('photoZoomImg').src = curSub.zoomPhoto;
-    document.getElementById('photoUploaderMeta').textContent = curSub.updatedAt !== '-' ? `업데이트: ${curSub.updatedAt}` : '';
-
-    const pBadge = document.getElementById('photoStatusBadge');
-    if (curSub.status === 'REVISION_REQ') {
-      pBadge.textContent = '보완 요청';
-      pBadge.className = 'text-[12px] font-bold px-2.5 py-0.5 rounded-md border lg-red-text lg-red-border bg-white';
-    } else if (curSub.status === 'APPROVED') {
-      pBadge.textContent = '검수 완료';
-      pBadge.className = 'text-[12px] font-bold px-2.5 py-0.5 rounded-md border text-emerald-700 border-emerald-500 bg-emerald-50';
-    } else {
-      pBadge.textContent = '확인 대기';
-      pBadge.className = 'text-[12px] font-bold px-2.5 py-0.5 rounded-md border text-amber-700 border-amber-500 bg-amber-50';
-    }
-    document.getElementById('photoFeedbackDisplay').innerHTML = (curSub.opinion || '').replace(/\n/g, '<br/>');
-
-    const afterWrap = document.getElementById('afterPhotoPreviewWrap');
-    if (curSub.afterPhoto) {
-      afterWrap.classList.remove('hidden');
-      document.getElementById('photoAfterImg').src = curSub.afterPhoto;
-    } else {
-      afterWrap.classList.add('hidden');
-    }
-
-    document.getElementById('bestCaseSelect').innerHTML = APP_DATA.bestCases.map(b =>
-      `<option value="${b.id}" ${b.id === selectedBestId ? 'selected' : ''}>${b.title}</option>`
-    ).join('');
-    const best = APP_DATA.bestCases.find(b => b.id === selectedBestId) || APP_DATA.bestCases[0];
-    document.getElementById('bestCategoryLabel').textContent = best.category;
-    document.getElementById('bestTitleLabel').textContent = best.title;
-    document.getElementById('bestHeroImg').src = best.heroImg;
-    document.getElementById('bestSec1Title').textContent = best.sec1Title;
-    document.getElementById('bestSec1Body').textContent = best.sec1Body;
-    document.getElementById('bestSec2Title').textContent = best.sec2Title;
-    document.getElementById('bestSec2Body').innerHTML = best.sec2Body.replace(/\n/g, '<br/>');
-    document.getElementById('bestAttachmentName').textContent = best.attachmentName;
-  }
-
-  function changeInspectStore(storeId) {
-    sessionStoreId = storeId;
-    renderAll();
-  }
-
-  function switchNewsTab(tab) {
-    currentNewsTab = tab;
-    document.getElementById('tab-NOTICE').className = tab === 'NOTICE'
-      ? 'pb-2.5 text-[16px] font-extrabold text-neutral-900 border-b-2 lg-red-border'
-      : 'pb-2.5 text-[16px] font-semibold text-neutral-400';
-    document.getElementById('tab-IMPORTANT').className = tab === 'IMPORTANT'
-      ? 'pb-2.5 text-[16px] font-extrabold text-neutral-900 border-b-2 lg-red-border'
-      : 'pb-2.5 text-[16px] font-semibold text-neutral-400';
-    renderStoreTabViews();
-  }
-
-  /********************************************************************
-   * 6. 👑 관리자 탭 (26개 지점 취합·검수 전용 뷰) 렌더링
-   ********************************************************************/
-  function switchAdminSubTab(subTab) {
-    currentAdminSubTab = subTab;
-    ['ADMIN_PHOTO', 'ADMIN_PERF', 'ADMIN_MANAGE'].forEach(t => {
-      document.getElementById('admTab-' + t).className = t === subTab
-        ? 'py-2.5 rounded-lg bg-white text-neutral-900 shadow-sm'
-        : 'py-2.5 rounded-lg text-neutral-500';
-      const sec = document.getElementById('admSection-' + t);
-      if (t === subTab) sec.classList.remove('hidden');
-      else sec.classList.add('hidden');
-    });
-    renderAdminTabViews();
-  }
-
-  function renderAdminTabViews() {
-    document.getElementById('adminRoleTag').textContent = sessionRole === 'EXEC' ? '🏃 실행팀 모드' : '👑 관리자 모드';
-
-    const regions = [
-      { key: 'ALL', label: `전체 ${STORES.length}개점` },
-      { key: '이현우', label: '이현우(6)' },
-      { key: '김관수', label: '김관수(7)' },
-      { key: '임찬울', label: '임찬울(7)' },
-      { key: '문석호', label: '문석호(6)' }
-    ];
-    document.getElementById('adminRegionTabs').innerHTML = regions.map(r => {
-      const active = adminRegionFilter === r.key;
-      return `<button onclick="setAdminRegion('${r.key}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 transition ${active ? 'bg-neutral-900 text-white' : 'bg-[#f5f6f8] text-neutral-600'}">${r.label}</button>`;
-    }).join('');
-
-    const targetStores = adminRegionFilter === 'ALL' ? STORES : STORES.filter(s => s.exec === adminRegionFilter);
-
-    document.getElementById('adminPhotoTaskSelect').innerHTML = APP_DATA.photoTasks.map(t =>
-      `<option value="${t.id}" ${t.id === selectedPhotoTaskId ? 'selected' : ''}>${t.title}</option>`
-    ).join('');
-    const task = APP_DATA.photoTasks.find(t => t.id === selectedPhotoTaskId) || APP_DATA.photoTasks[0];
-
-    const counts = { ALL: targetStores.length, REVISION_REQ: 0, PENDING: 0, APPROVED: 0 };
-    targetStores.forEach(st => {
-      const s = getPhotoSub(task, st.id).status;
-      counts[s] = (counts[s] || 0) + 1;
-    });
-
-    const filterBtns = [
-      { k: 'ALL', l: '전체', c: counts.ALL, cls: 'text-neutral-800' },
-      { k: 'REVISION_REQ', l: '🔴보완요청', c: counts.REVISION_REQ, cls: 'lg-red-text' },
-      { k: 'PENDING', l: '🟡확인대기', c: counts.PENDING, cls: 'text-amber-600' },
-      { k: 'APPROVED', l: '🟢검수완료', c: counts.APPROVED, cls: 'text-emerald-700' }
-    ];
-    document.getElementById('adminPhotoStatusFilter').innerHTML = filterBtns.map(b => `
-      <button onclick="setAdminPhotoFilter('${b.k}')" class="py-2 rounded-xl border text-xs font-extrabold ${adminPhotoStatusFilter === b.k ? 'border-neutral-900 bg-white shadow-sm' : 'border-neutral-200 bg-[#f5f6f8]'} ${b.cls}">
-        <div>${b.l}</div>
-        <div class="text-sm font-black mt-0.5">${b.c}</div>
-      </button>
-    `).join('');
-
-    const filteredPhotoStores = targetStores.filter(st => {
-      if (adminPhotoStatusFilter === 'ALL') return true;
-      return getPhotoSub(task, st.id).status === adminPhotoStatusFilter;
-    });
-
-    document.getElementById('adminPhotoCardList').innerHTML = filteredPhotoStores.map(st => {
-      const sub = getPhotoSub(task, st.id);
-      const badgeHtml = sub.status === 'REVISION_REQ'
-        ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded border lg-red-text lg-red-border bg-rose-50">보완 요청</span>'
-        : sub.status === 'APPROVED'
-        ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded border text-emerald-700 border-emerald-500 bg-emerald-50">검수 완료</span>'
-        : '<span class="text-[11px] font-bold px-2 py-0.5 rounded border text-amber-700 border-amber-500 bg-amber-50">확인 대기</span>';
-
-      return `
-        <div class="border border-neutral-200 rounded-2xl p-3.5 bg-white shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[15px] font-extrabold text-neutral-900">${st.name}</span>
-              <span class="text-xs font-bold text-neutral-500 ml-1">${st.manager} 지점장 · ${st.exec} 권역</span>
-            </div>
-            ${badgeHtml}
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <div class="text-[11px] font-bold text-neutral-500 mb-1">매장 전체 사진</div>
-              <img src="${sub.widePhoto}" class="w-full h-24 object-cover rounded-lg border border-neutral-200" />
-            </div>
-            <div>
-              <div class="text-[11px] font-bold text-neutral-500 mb-1">${task.zoomLabel || 'POP 확대 사진'}</div>
-              <img src="${sub.zoomPhoto}" class="w-full h-24 object-cover rounded-lg border border-neutral-200" />
-            </div>
-          </div>
-
-          ${sub.afterPhoto ? `
-            <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
-              <div class="text-[11px] font-extrabold text-emerald-800 mb-1">📷 지점 조치 후 재등록 사진</div>
-              <img src="${sub.afterPhoto}" class="w-full h-24 object-cover rounded-lg border border-emerald-400" />
-            </div>
-          ` : ''}
-
-          <div class="bg-[#f5f6f8] p-2.5 rounded-xl space-y-2">
-            <div class="text-[11px] font-extrabold text-neutral-600">실행팀 확인 의견 작성 / 판정</div>
-            <input id="admOp-${st.id}" type="text" value="${(sub.opinion || '').replace(/\n/g, ' ')}" class="w-full bg-white border border-neutral-300 rounded-lg px-2.5 py-1.5 text-xs font-medium" />
-            <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="adminJudgeStore('${st.id}', 'REVISION_REQ')" class="py-2 rounded-lg border lg-red-border lg-red-text bg-white font-extrabold text-xs">
-                🔴 보완 요청 전달
-              </button>
-              <button onclick="adminJudgeStore('${st.id}', 'APPROVED')" class="py-2 rounded-lg bg-emerald-600 text-white font-extrabold text-xs">
-                🟢 검수 완료 승인
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    document.getElementById('adminPerfCampaignSelect').innerHTML = APP_DATA.perfCampaigns.map(c =>
-      `<option value="${c.id}" ${c.id === selectedPerfId ? 'selected' : ''}>${c.title}</option>`
-    ).join('');
-    const camp = APP_DATA.perfCampaigns.find(c => c.id === selectedPerfId) || APP_DATA.perfCampaigns[0];
-
-    let total1 = 0, total2 = 0, submittedCnt = 0;
-    targetStores.forEach(st => {
-      const r = camp.records[st.id];
-      if (r) {
-        total1 += Number(r.v1 || 0);
-        total2 += Number(r.v2 || 0);
-        submittedCnt++;
-      }
-    });
-
-    document.getElementById('adminPerfSummaryCard').innerHTML = `
-      <div>
-        <div class="text-[11px] text-neutral-400">입력 지점</div>
-        <div class="text-base font-extrabold text-white mt-0.5">${submittedCnt}/${targetStores.length}개점</div>
-      </div>
-      <div>
-        <div class="text-[11px] text-neutral-400">${camp.label1}</div>
-        <div class="text-base font-extrabold text-rose-400 mt-0.5">${total1}명</div>
-      </div>
-      <div>
-        <div class="text-[11px] text-neutral-400">${camp.label2}</div>
-        <div class="text-base font-extrabold text-emerald-400 mt-0.5">${total2}명</div>
-      </div>
-    `;
-
-    document.getElementById('adminPerfTableList').innerHTML = targetStores.map(st => {
-      const r = camp.records[st.id];
-      return `
-        <div class="px-3.5 py-2.5 flex items-center justify-between bg-white">
-          <div>
-            <span class="font-extrabold text-neutral-900">${st.name}</span>
-            <span class="text-[11px] text-neutral-500 ml-1">${st.manager} (${st.exec})</span>
-          </div>
-          <div>
-            ${r
-              ? `<span class="font-extrabold text-neutral-900">${camp.label1} <strong>${r.v1}</strong>명 · 예약 <strong class="lg-red-text">${r.v2}</strong>명</span>`
-              : `<span class="text-neutral-400 font-bold">미입력</span>`
-            }
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    document.getElementById('adminNoticeReadList').innerHTML = APP_DATA.notices.map(n => {
-      const confirmedIds = n.confirmedStores || [];
-      const unconfirmedStores = STORES.filter(s => !confirmedIds.includes(s.id)).map(s => s.name);
-      return `
-        <div class="p-2.5 rounded-lg bg-[#f5f6f8]">
-          <div class="flex justify-between font-extrabold text-neutral-900">
-            <span>${n.title}</span>
-            <span class="lg-red-text">${confirmedIds.length}/${STORES.length}개점 확인</span>
-          </div>
-          <div class="text-[11px] text-neutral-500 mt-1">
-            미확인 지점: ${unconfirmedStores.length === 0 ? '전 지점 확인 완료' : unconfirmedStores.join(', ')}
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    document.getElementById('adminManagerBirthList').innerHTML = STORES.map(st => `
-      <div class="py-2 flex items-center justify-between">
-        <div>
-          <span class="font-extrabold text-neutral-900">${st.name}</span>
-          <span class="text-neutral-500 ml-1">${st.manager} 지점장 (사번 ${st.empNo} · ${st.exec} 권역)</span>
-        </div>
-        <span class="font-mono font-extrabold bg-neutral-100 px-2 py-0.5 rounded text-neutral-800">${st.birth}</span>
-      </div>
-    `).join('');
-  }
-
-  function setAdminRegion(r) {
-    adminRegionFilter = r;
-    renderAdminTabViews();
-  }
-
-  function setAdminPhotoFilter(f) {
-    adminPhotoStatusFilter = f;
-    renderAdminTabViews();
-  }
-
-  function adminJudgeStore(storeId, status) {
-    const task = APP_DATA.photoTasks.find(t => t.id === selectedPhotoTaskId) || APP_DATA.photoTasks[0];
-    const sub = JSON.parse(JSON.stringify(getPhotoSub(task, storeId)));
-    const inputEl = document.getElementById('admOp-' + storeId);
-    if (inputEl && inputEl.value.trim()) {
-      sub.opinion = inputEl.value.trim();
-    }
-    sub.status = status;
-    sub.updatedAt = new Date().toISOString().slice(5, 16).replace('T', ' ');
-    savePhotoSub(task.id, storeId, sub);
-    renderAll();
-  }
-
-  /********************************************************************
-   * 7. 지점 입력/업로드 액션 핸들러
-   ********************************************************************/
-  function changePerfCampaign(id) {
-    selectedPerfId = id;
-    renderAll();
-  }
-
-  function changePhotoTask(id) {
-    selectedPhotoTaskId = id;
-    renderAll();
-  }
-
-  function changeBestCase(id) {
-    selectedBestId = id;
-    renderAll();
-  }
-
-  function savePerfSubmission() {
-    const store = getActiveStore();
-    const camp = APP_DATA.perfCampaigns.find(c => c.id === selectedPerfId) || APP_DATA.perfCampaigns[0];
-    const v1 = document.getElementById('perfInput1').value.trim();
-    const v2 = document.getElementById('perfInput2').value.trim();
-    if (v1 === '' || v2 === '') {
-      alert('이번 주 누적 인원을 입력해 주세요.');
-      return;
-    }
-    camp.records[store.id] = {
-      v1: Number(v1),
-      v2: Number(v2),
-      updatedAt: new Date().toISOString().slice(5, 10).replace('-', '/')
-    };
-    syncMasterToCloud();
-    renderAll();
-    alert(`✅ [${store.name}] ${camp.title} 실적이 등록되었습니다.`);
-  }
-
-  function compressPhoto(file, cb) {
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_W = 720;
-        let w = img.width, h = img.height;
-        if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        cb(canvas.toDataURL('image/jpeg', 0.7));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function uploadStorePhoto(inputEl, slot) {
-    const file = inputEl.files && inputEl.files[0];
-    if (!file) return;
-    compressPhoto(file, dataUrl => {
-      const store = getActiveStore();
-      const task = APP_DATA.photoTasks.find(t => t.id === selectedPhotoTaskId) || APP_DATA.photoTasks[0];
-      const sub = JSON.parse(JSON.stringify(getPhotoSub(task, store.id)));
-      const now = new Date().toISOString().slice(5, 16).replace('T', ' ');
-
-      if (slot === 'WIDE') sub.widePhoto = dataUrl;
-      else if (slot === 'ZOOM') sub.zoomPhoto = dataUrl;
-      else if (slot === 'AFTER') {
-        sub.afterPhoto = dataUrl;
-        sub.status = 'PENDING';
-      }
-      sub.updatedAt = now;
-      savePhotoSub(task.id, store.id, sub);
+      /* 초기 즉시 렌더링 */
       renderAll();
-    });
-  }
-
-  function submitStorePhotosAction() {
-    const store = getActiveStore();
-    const task = APP_DATA.photoTasks.find(t => t.id === selectedPhotoTaskId) || APP_DATA.photoTasks[0];
-    const sub = JSON.parse(JSON.stringify(getPhotoSub(task, store.id)));
-    sub.updatedAt = new Date().toISOString().slice(5, 16).replace('T', ' ');
-    if (sub.afterPhoto && sub.status === 'REVISION_REQ') {
-      sub.status = 'PENDING';
-    }
-    savePhotoSub(task.id, store.id, sub);
-    renderAll();
-    alert(`✅ [${store.name}] 사진 등록이 완료되었습니다.`);
-  }
-
-  function addNewPhotoTask() {
-    const title = document.getElementById('admNewPhotoTitle').value.trim();
-    const zoomLabel = document.getElementById('admNewPhotoZoom').value.trim() || 'POP 확대 사진';
-    if (!title) { alert('과제 제목을 입력해 주세요.'); return; }
-    const newId = 'PHOTO-' + Date.now();
-    const newTask = {
-      id: newId,
-      title,
-      zoomLabel,
-      standardNote: `${title} 관련 매장 전체 사진과 확대 사진을 등록해 주세요.`,
-      submissions: {}
-    };
-    APP_DATA.photoTasks.unshift(newTask);
-    selectedPhotoTaskId = newId;
-    syncMasterToCloud();
-    renderAll();
-    alert(`✅ [${title}] 과제가 발령되었습니다.`);
-  }
-
-  function addNewPerfCampaign() {
-    const title = document.getElementById('admNewPerfTitle').value.trim();
-    const l1 = document.getElementById('admNewPerfL1').value.trim() || 'TM 완료 고객';
-    const l2 = document.getElementById('admNewPerfL2').value.trim() || '방문 예약 고객';
-    if (!title) { alert('실적 주제를 입력해 주세요.'); return; }
-    const newId = 'PERF-' + Date.now();
-    APP_DATA.perfCampaigns.unshift({
-      id: newId,
-      title,
-      label1: l1,
-      label2: l2,
-      guideTitle: `${title} 안내자료 보기`,
-      guideBody: [`${title} 이번 주 누적 실적을 입력해 주세요.`],
-      records: {}
-    });
-    selectedPerfId = newId;
-    syncMasterToCloud();
-    renderAll();
-    alert(`✅ [${title}] 집중 실적 항목이 추가되었습니다.`);
-  }
-
-  function openNoticeDetail(noticeId) {
-    activeNoticeId = noticeId;
-    const store = getActiveStore();
-    const n = APP_DATA.notices.find(x => x.id === noticeId);
-    if (!n) return;
-    document.getElementById('docModalTag').textContent = n.tab === 'NOTICE' ? '담당 소식' : '중요 공지';
-    document.getElementById('docModalTitle').textContent = n.title;
-    document.getElementById('docModalSub').textContent = n.sub;
-    document.getElementById('docModalBody').innerHTML = n.content.map(line => `<p>${line}</p>`).join('');
-    const isConfirmed = n.confirmedStores && n.confirmedStores.includes(store.id);
-    document.getElementById('docReadStatusText').textContent = isConfirmed ? `🟢 ${store.name} 확인 완료` : `⚪ ${store.name} 미확인`;
-    document.getElementById('docViewerModal').classList.remove('hidden');
-    document.getElementById('docViewerModal').classList.add('flex');
-  }
-
-  function openGuideDocModal(type) {
-    activeNoticeId = null;
-    if (type === 'PERF') {
-      const camp = APP_DATA.perfCampaigns.find(c => c.id === selectedPerfId) || APP_DATA.perfCampaigns[0];
-      document.getElementById('docModalTag').textContent = '실적 안내자료';
-      document.getElementById('docModalTitle').textContent = camp.guideTitle;
-      document.getElementById('docModalSub').textContent = camp.title;
-      document.getElementById('docModalBody').innerHTML = camp.guideBody.map(l => `<p>${l}</p>`).join('');
-    } else {
-      const best = APP_DATA.bestCases.find(b => b.id === selectedBestId) || APP_DATA.bestCases[0];
-      document.getElementById('docModalTag').textContent = '우수사례 공유자료';
-      document.getElementById('docModalTitle').textContent = best.attachmentName;
-      document.getElementById('docModalSub').textContent = best.title;
-      document.getElementById('docModalBody').innerHTML = (best.attachmentContent || []).map(l => `<p>${l}</p>`).join('');
-    }
-    document.getElementById('docReadStatusText').textContent = `${getActiveStore().name} 열람중`;
-    document.getElementById('docViewerModal').classList.remove('hidden');
-    document.getElementById('docViewerModal').classList.add('flex');
-  }
-
-  function openStandardCompareModal() {
-    activeNoticeId = null;
-    const task = APP_DATA.photoTasks.find(t => t.id === selectedPhotoTaskId) || APP_DATA.photoTasks[0];
-    document.getElementById('docModalTag').textContent = '매장 조성 기준';
-    document.getElementById('docModalTitle').textContent = task.title;
-    document.getElementById('docModalSub').textContent = '전체 사진(위치) 및 확대 사진(내용) 촬영 기준';
-    document.getElementById('docModalBody').innerHTML = `<p>${task.standardNote}</p>`;
-    document.getElementById('docReadStatusText').textContent = `${getActiveStore().name}`;
-    document.getElementById('docViewerModal').classList.remove('hidden');
-    document.getElementById('docViewerModal').classList.add('flex');
-  }
-
-  function markNoticeConfirmed() {
-    const store = getActiveStore();
-    if (activeNoticeId) {
-      const n = APP_DATA.notices.find(x => x.id === activeNoticeId);
-      if (n) {
-        if (!n.confirmedStores) n.confirmedStores = [];
-        if (!n.confirmedStores.includes(store.id)) n.confirmedStores.push(store.id);
-        syncMasterToCloud();
-        renderAll();
-      }
-    }
-    closeDocModal();
-    alert(`✔ [${store.name}] 확인 완료가 기록되었습니다.`);
-  }
-
-  function closeDocModal() {
-    document.getElementById('docViewerModal').classList.add('hidden');
-    document.getElementById('docViewerModal').classList.remove('flex');
-  }
-
-  initApp();
-</script>
+    })();
+  </script>
 </body>
 </html>
